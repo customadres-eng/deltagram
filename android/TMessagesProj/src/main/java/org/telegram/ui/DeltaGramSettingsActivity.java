@@ -79,6 +79,9 @@ public class DeltaGramSettingsActivity extends BaseFragment {
     private TextView giftIntervalValueView;
     private TextView timeFormatValueView;
     private TextView edgeSwipeValueView;
+    private TextView bubbleRadiusValueView;
+    private SeekBar bubbleRadiusSeek;
+    private Switch iosBubblesSwitch;
 
     public DeltaGramSettingsActivity() {
         this(PAGE_MAIN);
@@ -417,6 +420,9 @@ public class DeltaGramSettingsActivity extends BaseFragment {
 
     private void buildAppearance(LinearLayout content) {
         content.addView(section("Сообщения"));
+        iosBubblesSwitch = addSwitch(content, "Пузыри как в iOS",
+                "Углы 16 dp, стыки 8 dp и тонкий хвостик — как в официальном Telegram для iPhone.",
+                SharedConfig.iosBubbles, (view, checked) -> setIosBubbles(checked));
         addBubbleRadius(content);
 
         content.addView(section("Текст и тема"));
@@ -983,7 +989,7 @@ public class DeltaGramSettingsActivity extends BaseFragment {
         parent.addView(action(title, subtitle, value, icon, v -> onClick.run()), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
     }
 
-    private void addSwitch(LinearLayout parent, String title, String subtitle, boolean checked, Switch.OnCheckedChangeListener listener) {
+    private Switch addSwitch(LinearLayout parent, String title, String subtitle, boolean checked, Switch.OnCheckedChangeListener listener) {
         Context context = getParentActivity();
         FrameLayout row = new FrameLayout(context);
         row.setBackground(Theme.getSelectorDrawable(false));
@@ -1014,6 +1020,7 @@ public class DeltaGramSettingsActivity extends BaseFragment {
         row.addView(toggle, LayoutHelper.createFrame(44, 26, Gravity.RIGHT | Gravity.CENTER_VERTICAL));
         row.setOnClickListener(v -> toggle.setChecked(!toggle.isChecked(), true));
         parent.addView(row, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        return toggle;
     }
 
     private void addBubbleRadius(LinearLayout parent) {
@@ -1039,9 +1046,10 @@ public class DeltaGramSettingsActivity extends BaseFragment {
         value.setTypeface(Typeface.DEFAULT_BOLD);
         header.addView(value, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT));
         block.addView(header, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        bubbleRadiusValueView = value;
 
         TextView description = new TextView(context);
-        description.setText("Скругление сообщений. 17 — Telegram, 22 — плавные углы DeltaGram.");
+        description.setText("Скругление сообщений. 16 — как в iOS, 17 — Telegram, 22 — плавные углы DeltaGram.");
         description.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
         description.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
         description.setLineSpacing(dp(1), 1f);
@@ -1050,11 +1058,19 @@ public class DeltaGramSettingsActivity extends BaseFragment {
         SeekBar seek = new SeekBar(context);
         seek.setMax(24);
         seek.setProgress(Math.max(0, Math.min(24, SharedConfig.bubbleRadius)));
+        bubbleRadiusSeek = seek;
         seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 value.setText(progress + " dp");
                 if (fromUser) {
+                    if (SharedConfig.iosBubbles && progress != 16) {
+                        SharedConfig.iosBubbles = false;
+                        prefs().edit().putBoolean("deltagram_ios_bubbles", false).apply();
+                        if (iosBubblesSwitch != null) {
+                            iosBubblesSwitch.setChecked(false, true);
+                        }
+                    }
                     setBubbleRadius(progress);
                 }
             }
@@ -1077,6 +1093,25 @@ public class DeltaGramSettingsActivity extends BaseFragment {
     private void setBubbleRadius(int radius) {
         SharedConfig.bubbleRadius = Math.max(0, Math.min(24, radius));
         prefs().edit().putInt("deltagram_bubble_radius", SharedConfig.bubbleRadius).apply();
+    }
+
+    private void setIosBubbles(boolean enabled) {
+        SharedConfig.iosBubbles = enabled;
+        prefs().edit().putBoolean("deltagram_ios_bubbles", enabled).apply();
+        if (enabled) {
+            setBubbleRadius(16);
+            if (bubbleRadiusSeek != null) {
+                bubbleRadiusSeek.setProgress(16);
+            }
+            if (bubbleRadiusValueView != null) {
+                bubbleRadiusValueView.setText("16 dp");
+            }
+        }
+        if (iosBubblesSwitch != null && iosBubblesSwitch.isChecked() != enabled) {
+            iosBubblesSwitch.setChecked(enabled, true);
+        }
+        NotificationCenter.getInstance(currentAccount).postNotificationName(
+                NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_ALL);
     }
 
     private static final class BuildVariant {

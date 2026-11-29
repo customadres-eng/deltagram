@@ -317,6 +317,31 @@ public class MessageDrawable extends Drawable {
         }
     }
 
+    // DeltaGram: iOS-style bubble geometry. Apple's bubble uses 16 pt main corners,
+    // 8 pt corners where merged messages meet and a 6 pt tail column, while Telegram
+    // Android draws 17/10 and an 8 pt column.
+    private int mainRadius() {
+        return dp(SharedConfig.bubbleRadius);
+    }
+
+    private int auxiliaryRadius() {
+        return dp(SharedConfig.iosBubbles ? 8 : Math.min(10, SharedConfig.bubbleRadius));
+    }
+
+    private int tailColumn() {
+        return dp(SharedConfig.iosBubbles ? 6 : 8);
+    }
+
+    private int tailTip() {
+        return dp(SharedConfig.iosBubbles ? 0.6f : 2.6f);
+    }
+
+    private int radiusCacheKey() {
+        // The cached nine-patch depends on the tail shape too, so switching the
+        // geometry with the same corner radius must still invalidate it.
+        return mainRadius() + (SharedConfig.iosBubbles ? 100000 : 0);
+    }
+
     public Paint getPaint() {
         return paint;
     }
@@ -332,7 +357,7 @@ public class MessageDrawable extends Drawable {
         } else if (overrideRounding > 0) {
             newRad = 0;
         } else {
-            newRad = dp(SharedConfig.bubbleRadius);
+            newRad = radiusCacheKey();
         }
         int idx;
         if (isTopNear && isBottomNear) {
@@ -452,7 +477,7 @@ public class MessageDrawable extends Drawable {
         if (gradientShader == null && !isSelected && crossfadeFromDrawable == null) {
             return null;
         }
-        int newRad = dp(SharedConfig.bubbleRadius);
+        int newRad = radiusCacheKey();
         int idx;
         if (isTopNear && isBottomNear) {
             idx = 3;
@@ -575,14 +600,14 @@ public class MessageDrawable extends Drawable {
             rad = overrideRoundRadius;
             nearRad = overrideRoundRadius;
         } else if (overrideRounding > 0) {
-            rad = AndroidUtilities.lerp(dp(SharedConfig.bubbleRadius), Math.min(bounds.width(), bounds.height()) / 2, overrideRounding);
-            nearRad = AndroidUtilities.lerp(dp(Math.min(10, SharedConfig.bubbleRadius)), Math.min(bounds.width(), bounds.height()) / 2, overrideRounding);
+            rad = AndroidUtilities.lerp(mainRadius(), Math.min(bounds.width(), bounds.height()) / 2, overrideRounding);
+            nearRad = AndroidUtilities.lerp(auxiliaryRadius(), Math.min(bounds.width(), bounds.height()) / 2, overrideRounding);
         } else if (currentType == TYPE_PREVIEW) {
             rad = dp(6);
             nearRad = dp(6);
         } else {
-            rad = dp(SharedConfig.bubbleRadius);
-            nearRad = dp(Math.min(10, SharedConfig.bubbleRadius));
+            rad = mainRadius();
+            nearRad = auxiliaryRadius();
         }
         int smallRad = dp(6);
 
@@ -638,14 +663,14 @@ public class MessageDrawable extends Drawable {
             rad = overrideRoundRadius;
             nearRad = overrideRoundRadius;
         } else if (overrideRounding > 0) {
-            rad = AndroidUtilities.lerp(dp(SharedConfig.bubbleRadius), Math.min(bounds.width(), bounds.height()) / 2, overrideRounding);
-            nearRad = AndroidUtilities.lerp(dp(Math.min(10, SharedConfig.bubbleRadius)), Math.min(bounds.width(), bounds.height()) / 2, overrideRounding);
+            rad = AndroidUtilities.lerp(mainRadius(), Math.min(bounds.width(), bounds.height()) / 2, overrideRounding);
+            nearRad = AndroidUtilities.lerp(auxiliaryRadius(), Math.min(bounds.width(), bounds.height()) / 2, overrideRounding);
         } else if (currentType == TYPE_PREVIEW) {
             rad = dp(6);
             nearRad = dp(6);
         } else {
-            rad = dp(SharedConfig.bubbleRadius);
-            nearRad = dp(Math.min(10, SharedConfig.bubbleRadius));
+            rad = mainRadius();
+            nearRad = auxiliaryRadius();
         }
         int smallRad = dp(6);
         int top = Math.max(bounds.top, 0);
@@ -683,15 +708,15 @@ public class MessageDrawable extends Drawable {
             if (drawFullBubble || currentType == TYPE_PREVIEW || customPaint || drawFullBottom) {
                 int radToUse = botButtonsBottom ? nearRad : rad;
                 if (currentType == TYPE_MEDIA) {
-                    path.moveTo(bounds.right - dp(8) - radToUse, bounds.bottom - padding);
+                    path.moveTo(bounds.right - tailColumn() - radToUse, bounds.bottom - padding);
                 } else {
-                    path.moveTo(bounds.right - dp(2.6f), bounds.bottom - padding);
+                    path.moveTo(bounds.right - tailTip(), bounds.bottom - padding);
                 }
                 path.lineTo(bounds.left + padding + radToUse, bounds.bottom - padding);
                 rect.set(bounds.left + padding, bounds.bottom - padding - radToUse * 2, bounds.left + padding + radToUse * 2, bounds.bottom - padding);
                 path.arcTo(rect, 90, 90, false);
             } else {
-                path.moveTo(bounds.right - dp(8), top - topY + currentBackgroundHeight);
+                path.moveTo(bounds.right - tailColumn(), top - topY + currentBackgroundHeight);
                 path.lineTo(bounds.left + padding, top - topY + currentBackgroundHeight);
             }
             if (drawFullBubble || currentType == TYPE_PREVIEW || customPaint || drawFullTop) {
@@ -706,8 +731,8 @@ public class MessageDrawable extends Drawable {
                     path.lineTo(bounds.right - padding - radToUse, bounds.top + padding);
                     rect.set(bounds.right - padding - radToUse * 2, bounds.top + padding, bounds.right - padding, bounds.top + padding + radToUse * 2);
                 } else {
-                    path.lineTo(bounds.right - dp(8) - radToUse, bounds.top + padding);
-                    rect.set(bounds.right - dp(8) - radToUse * 2, bounds.top + padding, bounds.right - dp(8), bounds.top + padding + radToUse * 2);
+                    path.lineTo(bounds.right - tailColumn() - radToUse, bounds.top + padding);
+                    rect.set(bounds.right - tailColumn() - radToUse * 2, bounds.top + padding, bounds.right - tailColumn(), bounds.top + padding + radToUse * 2);
                 }
                 path.arcTo(rect, 270, 90, false);
             } else {
@@ -718,7 +743,7 @@ public class MessageDrawable extends Drawable {
                 if (currentType == TYPE_MEDIA) {
                     path.lineTo(bounds.right - padding, top - topY - dp(2));
                 } else {
-                    path.lineTo(bounds.right - dp(8), top - topY - dp(2));
+                    path.lineTo(bounds.right - tailColumn(), top - topY - dp(2));
                 }
             }
             // RIGHT-TOP -> RIGHT-BOTTOM
@@ -734,11 +759,11 @@ public class MessageDrawable extends Drawable {
                 }
             } else {
                 if (drawFullBubble || currentType == TYPE_PREVIEW || customPaint || drawFullBottom) {
-                    path.lineTo(bounds.right - dp(8), bounds.bottom - padding - smallRad - dp(3));
-                    rect.set(bounds.right - dp(8), bounds.bottom - padding - smallRad * 2 - dp(9), bounds.right - dp(7) + smallRad * 2, bounds.bottom - padding - dp(1));
+                    path.lineTo(bounds.right - tailColumn(), bounds.bottom - padding - smallRad - dp(3));
+                    rect.set(bounds.right - tailColumn(), bounds.bottom - padding - smallRad * 2 - dp(9), bounds.right - tailColumn() - dp(1) + smallRad * 2, bounds.bottom - padding - dp(1));
                     path.arcTo(rect, 180, -83, false);
                 } else {
-                    path.lineTo(bounds.right - dp(8), top - topY + currentBackgroundHeight);
+                    path.lineTo(bounds.right - tailColumn(), top - topY + currentBackgroundHeight);
                 }
             }
         } else {
@@ -746,15 +771,15 @@ public class MessageDrawable extends Drawable {
                 int radToUse = botButtonsBottom ? nearRad : rad;
 
                 if (currentType == TYPE_MEDIA) {
-                    path.moveTo(bounds.left + dp(8) + radToUse, bounds.bottom - padding);
+                    path.moveTo(bounds.left + tailColumn() + radToUse, bounds.bottom - padding);
                 } else {
-                    path.moveTo(bounds.left + dp(2.6f), bounds.bottom - padding);
+                    path.moveTo(bounds.left + tailTip(), bounds.bottom - padding);
                 }
                 path.lineTo(bounds.right - padding - radToUse, bounds.bottom - padding);
                 rect.set(bounds.right - padding - radToUse * 2, bounds.bottom - padding - radToUse * 2, bounds.right - padding, bounds.bottom - padding);
                 path.arcTo(rect, 90, -90, false);
             } else {
-                path.moveTo(bounds.left + dp(8), top - topY + currentBackgroundHeight);
+                path.moveTo(bounds.left + tailColumn(), top - topY + currentBackgroundHeight);
                 path.lineTo(bounds.right - padding, top - topY + currentBackgroundHeight);
             }
             if (drawFullBubble || currentType == TYPE_PREVIEW || customPaint || drawFullTop) {
@@ -767,8 +792,8 @@ public class MessageDrawable extends Drawable {
                     path.lineTo(bounds.left + padding + radToUse, bounds.top + padding);
                     rect.set(bounds.left + padding, bounds.top + padding, bounds.left + padding + radToUse * 2, bounds.top + padding + radToUse * 2);
                 } else {
-                    path.lineTo(bounds.left + dp(8) + radToUse, bounds.top + padding);
-                    rect.set(bounds.left + dp(8), bounds.top + padding, bounds.left + dp(8) + radToUse * 2, bounds.top + padding + radToUse * 2);
+                    path.lineTo(bounds.left + tailColumn() + radToUse, bounds.top + padding);
+                    rect.set(bounds.left + tailColumn(), bounds.top + padding, bounds.left + tailColumn() + radToUse * 2, bounds.top + padding + radToUse * 2);
                 }
                 path.arcTo(rect, 270, -90, false);
             } else {
@@ -776,7 +801,7 @@ public class MessageDrawable extends Drawable {
                 if (currentType == TYPE_MEDIA) {
                     path.lineTo(bounds.left + padding, top - topY - dp(2));
                 } else {
-                    path.lineTo(bounds.left + dp(8), top - topY - dp(2));
+                    path.lineTo(bounds.left + tailColumn(), top - topY - dp(2));
                 }
             }
             if (currentType == TYPE_MEDIA) {
@@ -791,11 +816,11 @@ public class MessageDrawable extends Drawable {
                 }
             } else {
                 if (drawFullBubble || currentType == TYPE_PREVIEW || customPaint || drawFullBottom) {
-                    path.lineTo(bounds.left + dp(8), bounds.bottom - padding - smallRad - dp(3));
-                    rect.set(bounds.left + dp(7) - smallRad * 2, bounds.bottom - padding - smallRad * 2 - dp(9), bounds.left + dp(8), bounds.bottom - padding - dp(1));
+                    path.lineTo(bounds.left + tailColumn(), bounds.bottom - padding - smallRad - dp(3));
+                    rect.set(bounds.left + tailColumn() - dp(1) - smallRad * 2, bounds.bottom - padding - smallRad * 2 - dp(9), bounds.left + tailColumn(), bounds.bottom - padding - dp(1));
                     path.arcTo(rect, 0, 83, false);
                 } else {
-                    path.lineTo(bounds.left + dp(8), top - topY + currentBackgroundHeight);
+                    path.lineTo(bounds.left + tailColumn(), top - topY + currentBackgroundHeight);
                 }
             }
         }

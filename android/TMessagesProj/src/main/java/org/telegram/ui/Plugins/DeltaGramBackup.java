@@ -263,6 +263,7 @@ public final class DeltaGramBackup {
         SharedConfig.showIdAndDc = prefs.getBoolean("deltagram_show_id", SharedConfig.showIdAndDc);
         SharedConfig.disableNumberRounding = prefs.getBoolean("deltagram_disable_rounding", SharedConfig.disableNumberRounding);
         SharedConfig.bubbleRadius = prefs.getInt("deltagram_bubble_radius", SharedConfig.bubbleRadius);
+        SharedConfig.iosBubbles = prefs.getBoolean("deltagram_ios_bubbles", SharedConfig.iosBubbles);
         SharedConfig.cardCurrency = prefs.getString("deltagram_card_currency", SharedConfig.cardCurrency);
         if (prefs.contains("ChatSwipeAction")) {
             SharedConfig.updateChatListSwipeSetting(prefs.getInt("ChatSwipeAction", -1));
