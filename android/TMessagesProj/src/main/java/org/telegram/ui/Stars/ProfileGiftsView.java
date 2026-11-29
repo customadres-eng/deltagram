@@ -38,6 +38,7 @@ import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
+import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
@@ -78,6 +79,9 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
     private final Paint bubbleHighlightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint bubbleGlyphPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF bubbleRimRect = new RectF();
+    /** iOS-style gifts: soft white radial glow behind the sticker, no glass ball. */
+    private final Paint iosGlowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private RadialGradient iosGlowShader;
 
     /** Punches the avatar silhouette out of a bubble that orbits behind it. */
     private final Paint avatarMaskPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -193,6 +197,19 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
             if (view == null) {
                 INSTANCES.remove(i);
             } else {
+                view.invalidate();
+            }
+        }
+    }
+
+    /** Repaints and re-lays out every visible profile after a geometry change. */
+    public static void notifyLayoutChanged() {
+        for (int i = INSTANCES.size() - 1; i >= 0; i--) {
+            final ProfileGiftsView view = INSTANCES.get(i).get();
+            if (view == null) {
+                INSTANCES.remove(i);
+            } else {
+                view.positionsDirty = true;
                 view.invalidate();
             }
         }
@@ -1650,6 +1667,12 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
                 float stretch, float stretchAngle
         ) {
             if (alpha <= 0.0f) return;
+            if (SharedConfig.iosGiftBubbles) {
+                final float hit = dp(44);
+                bounds.set(cx - hit / 2f, cy - hit / 2f, cx + hit / 2f, cy + hit / 2f);
+                drawIos(canvas, cx, cy, ascale, rotate, alpha, glowAlpha, stretch, stretchAngle);
+                return;
+            }
             final float d = dp(54);
             final float hit = dp(60);
             bounds.set(cx - hit / 2f, cy - hit / 2f, cx + hit / 2f, cy + hit / 2f);
@@ -1789,6 +1812,65 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
             canvas.drawCircle(-radius * 0.45f, -radius * 0.54f, radius * 0.055f, bubbleHighlightPaint);
             bubbleHighlightPaint.setAlpha((int) (0x50 * alpha));
             canvas.drawCircle(-radius * 0.40f, -radius * 0.50f, radius * 0.11f, bubbleHighlightPaint);
+
+            canvas.restore();
+        }
+
+        /**
+         * Telegram iOS draws profile gifts as bare animated stickers: no glass
+         * ball, no rim, no ring. Behind each sticker sits a 44 pt radial white
+         * glow (PeerInfoGiftsCoverComponent.shadowImage) that fades out at the
+         * edge, plus a few star particles.
+         */
+        private void drawIos(
+                Canvas canvas,
+                float cx, float cy,
+                float ascale, float rotate,
+                float alpha,
+                float glowAlpha,
+                float stretch, float stretchAngle
+        ) {
+            canvas.save();
+            canvas.translate(cx, cy);
+            if (stretch > 0.001f) {
+                canvas.rotate(stretchAngle);
+                canvas.scale(1f + stretch, 1f - stretch * 0.62f);
+                canvas.rotate(-stretchAngle);
+            }
+            canvas.rotate(rotate);
+            final float scale = ascale * bounce.getScale(0.1f);
+            canvas.scale(scale, scale);
+
+            final float glowRadius = dp(22);
+            if (glowAlpha > 0.01f) {
+                if (iosGlowShader == null) {
+                    // 0xffffff @ 0.65 flat up to 30% of the radius, then fade.
+                    iosGlowShader = new RadialGradient(0, 0, glowRadius,
+                            new int[]{0xA6FFFFFF, 0xA6FFFFFF, 0x00FFFFFF},
+                            new float[]{0f, 0.3f, 1f}, Shader.TileMode.CLAMP);
+                    iosGlowPaint.setShader(iosGlowShader);
+                }
+                iosGlowPaint.setAlpha((int) (Math.min(1f, glowAlpha) * alpha * 0xFF));
+                canvas.drawCircle(0, 0, glowRadius, iosGlowPaint);
+            }
+
+            particles.process();
+            particles.draw(canvas, 0xFFFFFFFF, alpha);
+
+            final float sz = dp(32);
+            if (imageReceiver != null) {
+                imageReceiver.setImageCoords(-sz / 2f, -sz / 2f, sz, sz);
+                imageReceiver.setAlpha(alpha);
+                imageReceiver.draw(canvas);
+            } else {
+                bubbleGlyphPaint.setStyle(Paint.Style.FILL);
+                bubbleGlyphPaint.setColor(0xFFFFFFFF);
+                bubbleGlyphPaint.setAlpha((int) (0.7f * alpha * 0xFF));
+                bubbleGlyphPaint.setTextSize(dp(20));
+                bubbleGlyphPaint.setTextAlign(Paint.Align.CENTER);
+                final Paint.FontMetrics fm = bubbleGlyphPaint.getFontMetrics();
+                canvas.drawText("\u2605", 0, -(fm.ascent + fm.descent) / 2f, bubbleGlyphPaint);
+            }
 
             canvas.restore();
         }
@@ -2325,14 +2407,15 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
         if (behind) {
             final float dx = gift.drawX - acx;
             final float dy = gift.drawY - acy;
-            final float reach = avatarRadius + dp(27) * gift.drawScale;
+            final float reach = avatarRadius + dp(SharedConfig.iosGiftBubbles ? 16 : 27) * gift.drawScale;
             if (dx * dx + dy * dy < reach * reach) {
                 // Draw into a layer and clear the avatar silhouette, so the
                 // sphere genuinely disappears behind the photo and reappears
                 // on the other side of the orbit.
+                final float half = dp(SharedConfig.iosGiftBubbles ? 56 : 80);
                 depthLayerRect.set(
-                        gift.drawX - dp(80), gift.drawY - dp(80),
-                        gift.drawX + dp(80), gift.drawY + dp(80)
+                        gift.drawX - half, gift.drawY - half,
+                        gift.drawX + half, gift.drawY + half
                 );
                 final int save = canvas.saveLayer(depthLayerRect, null);
                 gift.draw(canvas, gift.drawX, gift.drawY, scale, wiggle,
@@ -2365,8 +2448,8 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
         final float step = Math.min(dtSec, 0.05f);
         if (step <= 0f) return;
 
-        final float bubbleRadius = dp(27);
-        final float minDist = bubbleRadius * 1.92f;
+        final float bubbleRadius = dp(SharedConfig.iosGiftBubbles ? 16 : 27);
+        final float minDist = SharedConfig.iosGiftBubbles ? dp(42) : bubbleRadius * 1.92f;
         final float springK = draggingGift != null ? 9f : 18f;
         final float damping = (float) Math.exp(-step * 4.5f);
         final float maxSpeed = dp(2600);
@@ -2631,9 +2714,9 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
         final float ownerBottom = headerBottom;
         final float foreignBottom = acy + radius + dp(180);
         final float h = Math.max(canDrag ? ownerBottom : Math.min(ownerBottom, foreignBottom), dp(240));
-        final float item = dp(52);
-        final float pad = dp(6);
-        final float minDistance = dp(58);
+        final float item = dp(SharedConfig.iosGiftBubbles ? 32 : 52);
+        final float pad = dp(SharedConfig.iosGiftBubbles ? 5 : 6);
+        final float minDistance = dp(SharedConfig.iosGiftBubbles ? 42 : 58);
 
         final float barBottom = AndroidUtilities.statusBarHeight + ActionBar.getCurrentActionBarHeight();
         final float navTop = h - Math.max(AndroidUtilities.navigationBarHeight, dp(8)) - dp(4);
@@ -2665,7 +2748,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
 
         // Only the closest bubbles hug the avatar, the rest is spread over the
         // whole profile (see the scatter loop below).
-        final int innerCount = Math.min(3, count);
+        final int innerCount = Math.min(SharedConfig.iosGiftBubbles ? 4 : 3, count);
         final float maxPossibleDistance = (float) Math.hypot(w, h);
 
         while (placed < innerCount && attempts < count * 250) {
@@ -2681,7 +2764,9 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
             }
             distances[placed] = distance;
             angles[placed] = angle;
-            scales[placed] = 0.88f + 0.17f * bubbleRandom.nextFloat();
+            scales[placed] = SharedConfig.iosGiftBubbles
+                    ? 0.7f + 0.45f * bubbleRandom.nextFloat()
+                    : 0.88f + 0.17f * bubbleRandom.nextFloat();
             placed++;
             if (px < acx) left++; else right++;
         }
@@ -2711,7 +2796,9 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
             final float dist = (float) Math.hypot(dx, dy);
             distances[placed] = dist;
             angles[placed] = (float) Math.atan2(dy, dx);
-            scales[placed] = Math.max(0.72f, 1.02f - Math.min(1f, dist / Math.max(1f, maxPossibleDistance)) * 0.26f);
+            scales[placed] = SharedConfig.iosGiftBubbles
+                    ? Math.max(0.7f, 1.15f - Math.min(1f, dist / Math.max(1f, maxPossibleDistance)) * 0.45f)
+                    : Math.max(0.72f, 1.02f - Math.min(1f, dist / Math.max(1f, maxPossibleDistance)) * 0.26f);
             placed++;
             if (px < acx) left++; else right++;
         }

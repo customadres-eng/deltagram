@@ -449,6 +449,13 @@ public class DeltaGramSettingsActivity extends BaseFragment {
                 "Аватар и пузыри подарков слегка «плавают» при наклоне телефона",
                 prefs().getBoolean("dg_avatar_parallax", true), (view, checked) ->
                         prefs().edit().putBoolean("dg_avatar_parallax", checked).apply());
+        addSwitch(content, "Подарки как в iOS",
+                "Без стеклянных шаров: анимированные стикеры с мягким свечением, как в Telegram для iPhone",
+                SharedConfig.iosGiftBubbles, (view, checked) -> {
+                    SharedConfig.iosGiftBubbles = checked;
+                    prefs().edit().putBoolean("deltagram_ios_gift_bubbles", checked).apply();
+                    ProfileGiftsView.notifyLayoutChanged();
+                });
         addAction(content, "Скины пузырей подарков",
                 "Цвет кольца, свечения и частиц у коллекционных подарков",
                 DeltamentBubbleSkins.name(DeltamentBubbleSkins.get()), R.drawable.msg_customize,
