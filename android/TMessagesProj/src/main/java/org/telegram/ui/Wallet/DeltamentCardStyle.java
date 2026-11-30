@@ -11,7 +11,7 @@ import org.telegram.messenger.R;
 import org.telegram.ui.Components.BackupImageView;
 import org.telegram.ui.Components.LayoutHelper;
 
-/** Colour palettes and the public NFT sticker for the DeltaGram wallet card. */
+/** Colour palettes and the public NFT sticker for the RespeGram wallet card. */
 public final class DeltamentCardStyle {
 
     public static final String[] NAMES = {

@@ -10,7 +10,7 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * Preferences and tiny helpers for the DeltaGram "Interface & appearance" section.
+ * Preferences and tiny helpers for the RespeGram "Interface & appearance" section.
  *
  * Every getter has a safe default so the client behaves exactly like stock Telegram
  * until the user turns a switch on.

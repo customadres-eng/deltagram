@@ -23,7 +23,7 @@ import java.util.zip.ZipFile;
 import dalvik.system.DexClassLoader;
 
 /**
- * Installs, enables and loads DeltaGram plugins.
+ * Installs, enables and loads RespeGram plugins.
  *
  * <p>Format: a {@code .plugin} file is a zip with {@code manifest.json} and
  * {@code classes.dex} in its root.</p>

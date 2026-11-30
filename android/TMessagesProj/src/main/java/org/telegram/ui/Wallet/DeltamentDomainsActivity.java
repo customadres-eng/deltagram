@@ -53,7 +53,7 @@ import java.util.Locale;
 
 /**
  * Native .ton registry screen, laid out like StaticGram's SGDomainsActivity but
- * backed by the DeltaGram server: search, buy, sell, unlist and the market list
+ * backed by the RespeGram server: search, buy, sell, unlist and the market list
  * all use {@link DeltagramDomains}.
  */
 public class DeltamentDomainsActivity extends BaseFragment {
@@ -605,7 +605,7 @@ public class DeltamentDomainsActivity extends BaseFragment {
             }
         } else {
             String seller = !TextUtils.isEmpty(domain.ownerUsername) ? "@" + domain.ownerUsername
-                    : !TextUtils.isEmpty(domain.ownerName) ? domain.ownerName : "DeltaGram";
+                    : !TextUtils.isEmpty(domain.ownerName) ? domain.ownerName : "RespeGram";
             subtitle.setText(seller);
             subtitle.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
         }
@@ -644,7 +644,7 @@ public class DeltamentDomainsActivity extends BaseFragment {
         if (!TextUtils.isEmpty(domain.ownerName)) {
             return domain.ownerName;
         }
-        return "DeltaGram";
+        return "RespeGram";
     }
 
     private void openManageSheet(DeltagramDomains.Domain domain) {

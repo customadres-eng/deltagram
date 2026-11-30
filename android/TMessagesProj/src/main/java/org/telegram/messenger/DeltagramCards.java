@@ -22,7 +22,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Public DeltaGram card profile: balances visible to every client, the chosen
+ * Public RespeGram card profile: balances visible to every client, the chosen
  * card colour/NFT, P2P transfers and the profile banner upload.
  */
 public final class DeltagramCards {

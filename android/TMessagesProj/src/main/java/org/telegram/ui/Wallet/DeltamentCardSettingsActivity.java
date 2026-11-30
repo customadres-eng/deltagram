@@ -26,7 +26,7 @@ import org.telegram.ui.Components.EditTextBoldCursor;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Stories.recorder.ButtonWithCounterView;
 
-/** Pick the public colour of the DeltaGram wallet card. */
+/** Pick the public colour of the RespeGram wallet card. */
 public class DeltamentCardSettingsActivity extends BaseFragment {
 
     private final int currentAccount = UserConfig.selectedAccount;
@@ -68,7 +68,7 @@ public class DeltamentCardSettingsActivity extends BaseFragment {
         content.addView(previewBox, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
         TextView note = new TextView(context);
-        note.setText("Так карту увидят другие пользователи в вашем профиле. Цвет сохраняется на сервере DeltaGram.");
+        note.setText("Так карту увидят другие пользователи в вашем профиле. Цвет сохраняется на сервере RespeGram.");
         note.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
         note.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
         note.setLineSpacing(dp(2), 1f);

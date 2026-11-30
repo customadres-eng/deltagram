@@ -1,7 +1,7 @@
 package org.telegram.ui.Plugins;
 
 /**
- * DeltaGram plugin entry point.
+ * RespeGram plugin entry point.
  *
  * <p>A plugin is a {@code .plugin} file: a zip with {@code manifest.json} and
  * {@code classes.dex} at the root. The manifest names the class implementing

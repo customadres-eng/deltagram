@@ -30,7 +30,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Exports and imports every DeltaGram preference in one JSON file.
+ * Exports and imports every RespeGram preference in one JSON file.
  *
  * <p>The file contains all {@code deltagram_*} / {@code dg_*} entries of the
  * main settings, the chat-list swipe action, the music player settings and the
@@ -174,14 +174,14 @@ public final class DeltaGramBackup {
     public static Result importFrom(Context context, Uri uri) throws Exception {
         final JSONObject root = new JSONObject(new String(readAll(context, uri), "UTF-8"));
         if (root.optInt("schema", -1) != SCHEMA) {
-            throw new Exception("это не резервная копия DeltaGram или её формат новее");
+            throw new Exception("это не резервная копия RespeGram или её формат новее");
         }
 
         final Result result = new Result();
         final SharedPreferences main = MessagesController.getGlobalMainSettings();
         final SharedPreferences.Editor editor = main.edit();
 
-        // A restore replaces the current DeltaGram state instead of merging
+        // A restore replaces the current RespeGram state instead of merging
         // with it, so toggles removed from the backup do not linger.
         for (String key : main.getAll().keySet()) {
             if (isDeltaGramKey(key)) {

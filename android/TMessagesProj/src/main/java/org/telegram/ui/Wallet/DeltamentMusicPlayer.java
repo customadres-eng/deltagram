@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * App-wide DeltaGram music playback. The sheet owns the UI, this object owns the
+ * App-wide RespeGram music playback. The sheet owns the UI, this object owns the
  * ExoPlayer, so closing the sheet no longer stops the track.
  */
 public final class DeltamentMusicPlayer {

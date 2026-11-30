@@ -31,7 +31,7 @@ import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.LayoutHelper;
 
 /**
- * DeltaGram's profile music player. It follows the reference full-screen player
+ * RespeGram's profile music player. It follows the reference full-screen player
  * (large rounded artwork, title, seek bar, transport row) but is intentionally
  * simpler and self-contained: one bundled ambient track, clear labels and a
  * bottom speed control.
@@ -167,7 +167,7 @@ public class DeltamentMusicPlayerFragment extends BaseFragment {
                 LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
         TextView artist = new TextView(context);
-        artist.setText("DeltaGram Music · плейлист профиля");
+        artist.setText("RespeGram Music · плейлист профиля");
         artist.setTextSize(14);
         artist.setTextColor(0xb3ffffff);
         artist.setSingleLine(true);
@@ -304,7 +304,7 @@ public class DeltamentMusicPlayerFragment extends BaseFragment {
             final MediaController mc = MediaController.getInstance();
             mc.playMessage(playingMessage);
             title.setText(playingMessage.getMusicTitle());
-            artist.setText(playingMessage.getMusicAuthor() + " · DeltaGram");
+            artist.setText(playingMessage.getMusicAuthor() + " · RespeGram");
             int durationMs = (int) (playingMessage.getDuration() * 1000);
             seekBar.setMax(Math.max(1, durationMs));
             total.setText(fmt(durationMs));

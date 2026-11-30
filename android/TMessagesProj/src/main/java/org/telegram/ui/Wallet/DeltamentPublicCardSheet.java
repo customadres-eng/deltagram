@@ -20,7 +20,7 @@ import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.QRCodeBottomSheet;
 
 /**
- * Telegram-style bottom sheet for another DeltaGram account. It opens on the
+ * Telegram-style bottom sheet for another RespeGram account. It opens on the
  * card the user tapped, can be swiped GRAM <-> STARS, and always shows both
  * balances underneath.
  */
@@ -35,7 +35,7 @@ public class DeltamentPublicCardSheet extends BottomSheet {
         content.setPadding(dp(20), dp(14), dp(20), dp(24));
 
         TextView title = new TextView(context);
-        title.setText("Карта DeltaGram");
+        title.setText("Карта RespeGram");
         title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 20);
         title.setTypeface(AndroidUtilities.bold());
         title.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider));

@@ -5,7 +5,7 @@ import org.telegram.ui.Wallet.DeltamentMusicPlayer;
 import org.telegram.ui.Wallet.DeltamentSoundCloudClient;
 
 /**
- * DeltaGram "musical profile" helpers: the switch that enables it, the physics
+ * RespeGram "musical profile" helpers: the switch that enables it, the physics
  * switch, and a beat clock derived from the position of the track that the
  * built-in music player is currently streaming.
  *

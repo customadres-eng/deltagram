@@ -20,7 +20,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Lyrics for the DeltaGram music player.
+ * Lyrics for the RespeGram music player.
  *
  * <p>SoundCloud does not ship lyrics, so they are looked up on LRCLIB, a free
  * community database that returns both plain lyrics and time-synced LRC. The
@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
  */
 public final class DeltamentLyrics {
 
-    private static final String UA = "DeltaGram/1.0 (Android)";
+    private static final String UA = "RespeGram/1.0 (Android)";
     private static final Pattern TIME_TAG =
             Pattern.compile("\\[(\\d{1,3}):(\\d{2})(?:[.:](\\d{1,3}))?\\]");
     private static final HashMap<String, Lyrics> cache = new HashMap<>();

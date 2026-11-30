@@ -601,7 +601,7 @@ public class DeltaGramChatStatsActivity extends BaseFragment {
 
     private void addFooter() {
         final TextView footer = new TextView(getParentActivity());
-        footer.setText("Собрано локально • DeltaGram");
+        footer.setText("Собрано локально • RespeGram");
         footer.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText3));
         footer.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12);
         footer.setGravity(Gravity.CENTER);
@@ -744,7 +744,7 @@ public class DeltaGramChatStatsActivity extends BaseFragment {
 
             paint.setTextSize(26);
             paint.setColor(0xFF7FA6C4);
-            canvas.drawText("DeltaGram • собрано локально", 72, height - 72, paint);
+            canvas.drawText("RespeGram • собрано локально", 72, height - 72, paint);
             return bitmap;
         } catch (Throwable e) {
             FileLog.e(e);

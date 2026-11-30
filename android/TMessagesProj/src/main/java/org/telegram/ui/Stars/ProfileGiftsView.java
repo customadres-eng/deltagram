@@ -324,7 +324,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
 
-        NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.starUserGiftsLoaded);
+        NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.starUserGiftsLoaded);
 
         for (Gift gift : gifts) {
             if (gift.imageReceiver != null) {
@@ -1866,7 +1866,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
     public int maxCount;
 
     public void update() {
-        // DeltaGram: keep the bubbles independent from the server-side
+        // RespeGram: keep the bubbles independent from the server-side
         // "gifts in profile" flag. On this server the flag is not always
         // present, and a stale/false value used to hide the whole collection.
         if (draggingGift != null) {
@@ -1908,7 +1908,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
                     }
                 }
             }
-            // DeltaGram: every collectible gift becomes a bubble, on any
+            // RespeGram: every collectible gift becomes a bubble, on any
             // profile. Only the owner can drag them, but viewers should still
             // see the collection instead of an empty header. Pinned gifts keep
             // their priority (they are added first above).

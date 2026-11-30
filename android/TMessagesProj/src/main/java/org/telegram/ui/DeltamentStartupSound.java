@@ -11,7 +11,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 
 /**
- * DeltaGram startup jingle: a short "hello" played once when the app is opened
+ * RespeGram startup jingle: a short "hello" played once when the app is opened
  * from the launcher. Enabled by default and can be turned off in the settings.
  *
  * <p>The sound is only started from {@code LaunchActivity.onCreate}, and the

@@ -3,7 +3,7 @@ package org.telegram.messenger;
 import java.util.Locale;
 
 /**
- * Fiat approximation for the DeltaGram wallet cards. The card itself always
+ * Fiat approximation for the RespeGram wallet cards. The card itself always
  * stores TON/stars; this helper only converts the shown "≈ ..." line into the
  * currency picked on the Money screen.
  */

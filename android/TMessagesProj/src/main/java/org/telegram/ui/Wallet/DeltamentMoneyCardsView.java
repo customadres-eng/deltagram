@@ -42,7 +42,7 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * The two real Telegram wallet cards on the DeltaGram Money screen. The blue
+ * The two real Telegram wallet cards on the RespeGram Money screen. The blue
  * GRAM card and a second stock {@link WalletCardComponent} whose material is
  * shifted to gold for Stars. Swiping between them uses the same pager motion as
  * StaticGram rather than a plain scroll view.
@@ -188,15 +188,15 @@ public class DeltamentMoneyCardsView extends LinearLayout implements Notificatio
         final String link;
         final String help;
         if (!stars && !TextUtils.isEmpty(deltaAddress)) {
-            title = "TON-кошелёк DeltaGram";
+            title = "TON-кошелёк RespeGram";
             link = deltaAddress.toLowerCase().endsWith(".ton") ? "ton://transfer/" + deltaAddress : "ton://transfer/" + deltaAddress;
-            help = "Адрес карты DeltaGram:\n\n" + deltaAddress;
+            help = "Адрес карты RespeGram:\n\n" + deltaAddress;
         } else if (!stars && !TextUtils.isEmpty(address)) {
-            title = "TON-кошелёк DeltaGram";
+            title = "TON-кошелёк RespeGram";
             link = "ton://transfer/" + address;
             help = "Отсканируйте QR-код, чтобы открыть адрес TON-кошелька.\n\n" + address;
         } else {
-            title = stars ? "Карта Stars DeltaGram" : "Карта DeltaGram";
+            title = stars ? "Карта Stars RespeGram" : "Карта RespeGram";
             link = "tg://user?id=" + userId;
             help = "Отсканируйте QR-код, чтобы открыть профиль владельца карты в Telegram.";
         }

@@ -31,7 +31,7 @@ import java.util.ArrayList;
 import java.util.Locale;
 
 /**
- * Full-height "now playing" panel inside the DeltaGram music sheet: big
+ * Full-height "now playing" panel inside the RespeGram music sheet: big
  * artwork, a draggable seek bar and time-synced lyrics that follow playback.
  *
  * <p>Lyrics come from LRCLIB (see {@link DeltamentLyrics}); when no synced

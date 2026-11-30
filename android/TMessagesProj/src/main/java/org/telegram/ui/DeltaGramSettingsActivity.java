@@ -52,10 +52,10 @@ import org.telegram.ui.Wallet.DeltamentDomainsActivity;
 import org.telegram.ui.Wallet.DeltamentMusicSheet;
 
 /**
- * DeltaGram settings.
+ * RespeGram settings.
  *
- * DeltaGram preferences: General / Appearance / Chats / Other.
- * Every row is wired to a real DeltaGram or Telegram setting.
+ * RespeGram preferences: General / Appearance / Chats / Other.
+ * Every row is wired to a real RespeGram or Telegram setting.
  */
 public class DeltaGramSettingsActivity extends BaseFragment {
 
@@ -154,7 +154,7 @@ public class DeltaGramSettingsActivity extends BaseFragment {
         }
 
         TextView footer = new TextView(context);
-        footer.setText("DeltaGram · " + BuildVariant.versionLine());
+        footer.setText("RespeGram · " + BuildVariant.versionLine());
         footer.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText3));
         footer.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12);
         footer.setGravity(Gravity.CENTER);
@@ -178,7 +178,7 @@ public class DeltaGramSettingsActivity extends BaseFragment {
                 return "Интерфейс и оформление";
             case PAGE_MAIN:
             default:
-                return "DeltaGram";
+                return "RespeGram";
         }
     }
 
@@ -198,14 +198,14 @@ public class DeltaGramSettingsActivity extends BaseFragment {
         texts.setPadding(dp(14), 0, 0, 0);
 
         TextView title = new TextView(context);
-        title.setText("DeltaGram");
+        title.setText("RespeGram");
         title.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
         title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 21);
         title.setTypeface(AndroidUtilities.bold());
         texts.addView(title, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT));
 
         TextView subtitle = new TextView(context);
-        subtitle.setText("DeltaGram edition · build " + org.telegram.messenger.BuildVars.BUILD_VERSION_STRING);
+        subtitle.setText("RespeGram edition · build " + org.telegram.messenger.BuildVars.BUILD_VERSION_STRING);
         subtitle.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
         subtitle.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
         texts.addView(subtitle, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, 0, 2, 0, 0));
@@ -214,7 +214,7 @@ public class DeltaGramSettingsActivity extends BaseFragment {
         content.addView(header, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
         TextView intro = new TextView(context);
-        intro.setText("Все настройки DeltaGram в одном месте. Изменения применяются сразу; для радиуса пузырей новый размер подхватится при следующем открытии чата.");
+        intro.setText("Все настройки RespeGram в одном месте. Изменения применяются сразу; для радиуса пузырей новый размер подхватится при следующем открытии чата.");
         intro.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
         intro.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
         intro.setLineSpacing(dp(2), 1f);
@@ -234,7 +234,7 @@ public class DeltaGramSettingsActivity extends BaseFragment {
                 presentFragment(new DeltamentDomainsActivity())));
         content.addView(action("Карты и баланс", "Цвет и TON-адрес публичной карты", R.drawable.wallet_gram_small, v ->
                 presentFragment(new DeltamentCardSettingsActivity())));
-        content.addView(action("Музыка", "Чарты SoundCloud и плеер DeltaGram", R.drawable.files_music, v ->
+        content.addView(action("Музыка", "Чарты SoundCloud и плеер RespeGram", R.drawable.files_music, v ->
                 new DeltamentMusicSheet(getParentActivity()).show()));
         content.addView(action("Плагины", ".plugin: установка, включение, удаление", R.drawable.msg_info, v ->
                 presentFragment(new DeltamentPluginsActivity())));
@@ -245,9 +245,9 @@ public class DeltaGramSettingsActivity extends BaseFragment {
 
         content.addView(section("О клиенте"));
         content.addView(category("Другое", "Обновления, ссылки, сброс настроек", R.drawable.msg_fave, PAGE_OTHER));
-        content.addView(action("Канал DeltaGram", "Новости и обновления", R.drawable.msg_channel, v ->
+        content.addView(action("Канал RespeGram", "Новости и обновления", R.drawable.msg_channel, v ->
                 Browser.openUrl(getParentActivity(), "https://t.me/deltagram")));
-        content.addView(action("Чат DeltaGram", "Обсуждение и помощь", R.drawable.msg_groups, v ->
+        content.addView(action("Чат RespeGram", "Обсуждение и помощь", R.drawable.msg_groups, v ->
                 Browser.openUrl(getParentActivity(), "https://t.me/deltagramchat")));
         content.addView(action("Сайт", "dltagram.duckdns.org", R.drawable.msg_language, v ->
                 Browser.openUrl(getParentActivity(), "https://dltagram.duckdns.org")));
@@ -264,7 +264,7 @@ public class DeltaGramSettingsActivity extends BaseFragment {
 
         content.addView(section("Запуск"));
         addSwitch(content, "Звук при запуске",
-                "Короткий приветственный джингл при открытии DeltaGram. Выключи, если не нужен",
+                "Короткий приветственный джингл при открытии RespeGram. Выключи, если не нужен",
                 DeltamentStartupSound.isEnabled(), (view, checked) -> {
                     DeltamentStartupSound.setEnabled(checked);
                     if (checked) {
@@ -302,7 +302,7 @@ public class DeltaGramSettingsActivity extends BaseFragment {
 
         content.addView(section("Резервная копия"));
         addAction(content, "Экспорт настроек",
-                "Один файл: все тумблеры DeltaGram, настройки плагинов и сами плагины",
+                "Один файл: все тумблеры RespeGram, настройки плагинов и сами плагины",
                 null, R.drawable.msg_download, v -> exportSettings());
         addAction(content, "Импорт настроек",
                 "Восстановить тумблеры и плагины из файла резервной копии",
@@ -330,7 +330,7 @@ public class DeltaGramSettingsActivity extends BaseFragment {
     private void confirmImport() {
         final AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity(), getResourceProvider());
         builder.setTitle("Импортировать настройки?");
-        builder.setMessage("Текущие настройки DeltaGram, настройки плагинов и установленные плагины будут "
+        builder.setMessage("Текущие настройки RespeGram, настройки плагинов и установленные плагины будут "
                 + "заменены данными из файла. Аккаунт, чаты и карты не затрагиваются.");
         builder.setPositiveButton("Импортировать", (dialog, which) -> pickBackupFile());
         builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
@@ -369,7 +369,7 @@ public class DeltaGramSettingsActivity extends BaseFragment {
                     AndroidUtilities.runOnUIThread(() -> {
                         if (getParentActivity() != null) {
                             BulletinFactory.of(this).createSimpleBulletin(R.raw.info,
-                                    "Настройки DeltaGram сохранены в файл").show();
+                                    "Настройки RespeGram сохранены в файл").show();
                         }
                     });
                 } catch (Throwable e) {
@@ -454,7 +454,7 @@ public class DeltaGramSettingsActivity extends BaseFragment {
                 DeltamentProfileMusic.isPhysicsEnabled(), (view, checked) ->
                         DeltamentProfileMusic.setPhysicsEnabled(checked));
         addSwitch(content, "Музыкальный профиль",
-                "Пузыри и эквалайзер вокруг аватара пульсируют в такт музыке DeltaGram",
+                "Пузыри и эквалайзер вокруг аватара пульсируют в такт музыке RespeGram",
                 DeltamentProfileMusic.isMusicEnabled(), (view, checked) -> {
                     DeltamentProfileMusic.setMusicEnabled(checked);
                     BulletinFactory.of(this).createSimpleBulletin(R.raw.info,
@@ -696,15 +696,15 @@ public class DeltaGramSettingsActivity extends BaseFragment {
                 Browser.openUrl(getParentActivity(), "https://dltagram.duckdns.org"));
 
         content.addView(section("Сброс"));
-        addAction(content, "Сбросить настройки DeltaGram",
+        addAction(content, "Сбросить настройки RespeGram",
                 "Вернуть удалённые сообщения, пузыри, приватность и числа к значениям по умолчанию",
                 null, R.drawable.msg_delete, v -> confirmReset());
     }
 
     private void confirmReset() {
         AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity(), getResourceProvider());
-        builder.setTitle("Сбросить настройки DeltaGram?");
-        builder.setMessage("Будут сброшены только настройки DeltaGram. Аккаунт, чаты и карты не затрагиваются.");
+        builder.setTitle("Сбросить настройки RespeGram?");
+        builder.setMessage("Будут сброшены только настройки RespeGram. Аккаунт, чаты и карты не затрагиваются.");
         builder.setPositiveButton("Сбросить", (dialog, which) -> resetSettings());
         builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
         builder.show();
@@ -1041,7 +1041,7 @@ public class DeltaGramSettingsActivity extends BaseFragment {
         block.addView(header, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
         TextView description = new TextView(context);
-        description.setText("Скругление сообщений. 17 — Telegram, 22 — плавные углы DeltaGram.");
+        description.setText("Скругление сообщений. 17 — Telegram, 22 — плавные углы RespeGram.");
         description.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
         description.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
         description.setLineSpacing(dp(1), 1f);

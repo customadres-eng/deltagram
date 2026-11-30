@@ -50,7 +50,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 
 /**
- * DeltaGram music sheet. Reproduces the reference layout: close button, centred
+ * RespeGram music sheet. Reproduces the reference layout: close button, centred
  * title, queue action, rounded search field, three segmented switches and a
  * result list. SoundCloud is the default source; "Из чатов" searches music in
  * the user's messages through the regular MTProto global search.

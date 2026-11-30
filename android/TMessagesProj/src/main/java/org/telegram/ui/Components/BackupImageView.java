@@ -45,7 +45,7 @@ public class BackupImageView extends View {
     public ColorFilter animatedEmojiDrawableColorFilter;
     private AvatarDrawable avatarDrawable;
     boolean attached;
-    // DeltaGram: cosmetic frame is painted over a real photo as well, because
+    // RespeGram: cosmetic frame is painted over a real photo as well, because
     // the AvatarDrawable placeholder is hidden once the image is loaded.
     private long deltagramFrameUserId;
 

@@ -226,7 +226,7 @@ public class DeltamentMiniPlayerView extends FrameLayout {
             return;
         }
 
-        titleView.setText(TextUtils.isEmpty(track.title) ? "DeltaGram Music" : track.title);
+        titleView.setText(TextUtils.isEmpty(track.title) ? "RespeGram Music" : track.title);
         artistView.setText(TextUtils.isEmpty(track.artist) ? "SoundCloud" : track.artist);
         if (TextUtils.isEmpty(track.artworkUrl)) {
             artwork.setTag(null);

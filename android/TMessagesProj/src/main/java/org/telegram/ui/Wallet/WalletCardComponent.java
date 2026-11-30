@@ -440,7 +440,7 @@ public class WalletCardComponent extends FrameLayout implements NotificationCent
     }
 
     /**
-     * DeltaGram: the QR badge on the card is a real hit target. The stock card
+     * RespeGram: the QR badge on the card is a real hit target. The stock card
      * only exposes a whole-card click, so tapping the badge did nothing.
      */
     public void setOnQrClickListener(View.OnClickListener listener) {
@@ -631,7 +631,7 @@ public class WalletCardComponent extends FrameLayout implements NotificationCent
             }
         }
         if (wallet != null) {
-            NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.walletUpdate);
+            NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.walletUpdate);
         }
     }
 
@@ -666,7 +666,7 @@ public class WalletCardComponent extends FrameLayout implements NotificationCent
         this.currentAccount = currentAccount;
         this.wallet = wallet;
         if (isAttachedToWindow() && this.wallet != null)
-            NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.walletUpdate);
+            NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.walletUpdate);
     }
 
     @Override

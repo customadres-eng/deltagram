@@ -21,7 +21,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Client for the DeltaGram .ton registry hosted by DeltaMent. The registry is
+ * Client for the RespeGram .ton registry hosted by DeltaMent. The registry is
  * off-chain: names live next to the TON card balance and the owner settles the
  * real TON DNS name by hand, exactly like TON payouts.
  */

@@ -1,5 +1,5 @@
 /*
- * DeltaGram profile banners.
+ * RespeGram profile banners.
  *
  * A banner is an uploaded image served by Deltament at
  * /api/banners/{userId}?v={token}. The public registry maps user ids to the

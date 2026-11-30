@@ -23,7 +23,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Minimal SoundCloud client for the DeltaGram music sheet.
+ * Minimal SoundCloud client for the RespeGram music sheet.
  *
  * SoundCloud has no public developer keys any more, so the web player's
  * public client_id is resolved from soundcloud.com (and cached). Every call is

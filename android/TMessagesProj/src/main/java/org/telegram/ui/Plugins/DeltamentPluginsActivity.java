@@ -27,7 +27,7 @@ import org.telegram.ui.Components.Switch;
 
 import java.util.List;
 
-/** Installs, toggles and removes DeltaGram .plugin files. */
+/** Installs, toggles and removes RespeGram .plugin files. */
 public class DeltamentPluginsActivity extends BaseFragment {
 
     private static final int REQUEST_INSTALL = 5107;

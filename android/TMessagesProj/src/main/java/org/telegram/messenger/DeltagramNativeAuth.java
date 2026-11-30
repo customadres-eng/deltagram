@@ -12,7 +12,7 @@ import java.security.SecureRandom;
  * Per-request authentication for the DeltaMent card/domain HTTP API.
  *
  * The old API trusted a static token compiled into the APK plus the
- * X-DeltaGram-User header, so anyone could act as any user. This helper signs
+ * X-RespeGram-User header, so anyone could act as any user. This helper signs
  * every request with the account's current MTProto permanent auth key. The
  * server verifies the HMAC through the telesrv admin API and derives the user
  * from the authorization row; no user id is accepted from the client.
