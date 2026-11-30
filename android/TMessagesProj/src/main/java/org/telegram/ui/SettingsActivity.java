@@ -793,7 +793,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         if (walletAbove && getMessagesController().config.walletAvailable.get()) {
             final GramWallet wallet = GramWallet.getInstance(currentAccount);
             items.add(SettingCell.Factory.of(25, 0, 0, Theme.isCurrentThemeDark() ? R.drawable.settings_wallet_dark : R.drawable.settings_wallet, TextCell.applyNewSpanTimed(getString(R.string.WalletAttachMoney), 1790679020), null, wallet.getBalance() > 0 ? GramWallet.formatGrams(wallet.getBalance()) : null));
-            items.add(SettingCell.Factory.of(27, 0, 0, R.drawable.menu_edit_price, "Домены .ton", "Купить, продать и управлять именами", null));
+            items.add(SettingCell.Factory.of(29, 0, 0, R.drawable.menu_edit_price, "Домены .ton", "Купить, продать и управлять именами", null));
             items.add(UItem.asShadow(null));
         }
 
@@ -807,13 +807,13 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         items.add(SettingCell.Factory.of(9, IconBackgroundColors.ORANGE_DEEP.top, IconBackgroundColors.ORANGE_DEEP.bottom, R.drawable.settings_power, getString(R.string.SettingsPowerSaving), getString(R.string.SettingsPowerSavingInfo)));
         items.add(SettingCell.Factory.of(10, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_language, getString(R.string.SettingsLanguage), LocaleController.getCurrentLanguageName()));
 
-        items.add(SettingCell.Factory.of(28, 0, 0, R.drawable.settings_gram_24, "RespeGram", "Настройки клиента: внешний вид, чаты, приватность", null));
+        items.add(SettingCell.Factory.of(30, 0, 0, R.drawable.settings_gram_24, "RespeGram", "Настройки клиента: внешний вид, чаты, приватность", null));
 
         items.add(UItem.asShadow(null));
         if (!walletAbove && getMessagesController().config.walletAvailable.get()) {
             final GramWallet wallet = GramWallet.getInstance(currentAccount);
             items.add(SettingCell.Factory.of(25, 0, 0, Theme.isCurrentThemeDark() ? R.drawable.settings_wallet_dark : R.drawable.settings_wallet, TextCell.applyNewSpanTimed(getString(R.string.WalletAttachMoney), 1790679020), null, wallet.getBalance() > 0 ? GramWallet.formatGrams(wallet.getBalance()) : null));
-            items.add(SettingCell.Factory.of(27, 0, 0, R.drawable.menu_edit_price, "Домены .ton", "Купить, продать и управлять именами", null));
+            items.add(SettingCell.Factory.of(29, 0, 0, R.drawable.menu_edit_price, "Домены .ton", "Купить, продать и управлять именами", null));
             items.add(UItem.asShadow(null));
         }
 
@@ -962,10 +962,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             case 25:
                 presentSettingFragment(new WalletActivity());
                 break;
-            case 27:
+            case 29:
                 presentSettingFragment(new RespeGramDomainsActivity());
                 break;
-            case 28:
+            case 30:
                 presentSettingFragment(new RespeGramSettingsActivity());
                 break;
             case 15:

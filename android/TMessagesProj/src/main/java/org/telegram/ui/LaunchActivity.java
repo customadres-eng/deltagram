@@ -433,7 +433,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         }
         // RespeGram plugins: load everything enabled from files/dg_plugins.
         RespeGramPluginManager.getInstance().init();
-        registerReceiver(batteryReceiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        // Battery level is tracked by LiteMode.registerBatteryReceiver() in 13.2.2.
         if (BuildVars.DEBUG_VERSION || BuildVars.DEBUG_PRIVATE_VERSION) {
             registerDebugThemeReceiver();
         }

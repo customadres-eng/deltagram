@@ -3945,9 +3945,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         });
         if (userId == 0 || imageUpdater == null || myProfile) {
             musicView = new ProfileMusicView(context, resourcesProvider);
-            if (avatarsBlurView != null) {
-                avatarsBlurView.setMusicView(musicView);
-            }
+            // 13.2.2 attaches the music view to avatarContainer2 directly.
             balanceView = new ProfileBalanceView(context, resourcesProvider);
             musicView.setTrailingView(balanceView);
             if (buttonsGlass != null) {

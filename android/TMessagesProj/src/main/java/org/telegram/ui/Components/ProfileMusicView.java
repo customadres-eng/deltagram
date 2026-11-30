@@ -378,27 +378,27 @@ public class ProfileMusicView extends View {
         } else {
             final float bgAlpha = hasColorById ? 0.1f : 1f;
             backgroundPaint.setShadowLayer(0, 0, 0, 0);
-        }
-        clipPath.rewind();
-        buildPillPath(clipPath, rect);
-        int wasAlpha = backgroundPaint.getAlpha();
-        backgroundPaint.setAlpha((int) (wasAlpha * alpha * bgAlpha));
-        canvas.drawPath(clipPath, backgroundPaint);
-        backgroundPaint.setAlpha(wasAlpha);
-        if (hasColorById && buttonColor != 0) {
-            if (radialGradient == null || radialGradientWidth != rect.width()) {
-                radialGradientWidth = rect.width();
-                radialGradient = new RadialGradient(
-                    rect.width() / 2f, dp(17) / 2f, rect.width() * 0.65f,
-                    Theme.multAlpha(buttonColor, 0.8f), buttonColor,
-                    Shader.TileMode.CLAMP
-                );
-                shaderPaint.setShader(radialGradient);
+            clipPath.rewind();
+            buildPillPath(clipPath, rect);
+            int wasAlpha = backgroundPaint.getAlpha();
+            backgroundPaint.setAlpha((int) (wasAlpha * alpha * bgAlpha));
+            canvas.drawPath(clipPath, backgroundPaint);
+            backgroundPaint.setAlpha(wasAlpha);
+            if (hasColorById && buttonColor != 0) {
+                if (radialGradient == null || radialGradientWidth != rect.width()) {
+                    radialGradientWidth = rect.width();
+                    radialGradient = new RadialGradient(
+                        rect.width() / 2f, dp(17) / 2f, rect.width() * 0.65f,
+                        Theme.multAlpha(buttonColor, 0.8f), buttonColor,
+                        Shader.TileMode.CLAMP
+                    );
+                    shaderPaint.setShader(radialGradient);
+                }
+                matrix.setTranslate(rect.left, rect.top);
+                radialGradient.setLocalMatrix(matrix);
+                shaderPaint.setAlpha((int) (0xFF * alpha));
+                canvas.drawPath(clipPath, shaderPaint);
             }
-            matrix.setTranslate(rect.left, rect.top);
-            radialGradient.setLocalMatrix(matrix);
-            shaderPaint.setAlpha((int) (0xFF * alpha));
-            canvas.drawPath(clipPath, shaderPaint);
         }
 
         canvas.save();
