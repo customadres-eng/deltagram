@@ -84,8 +84,8 @@ import org.telegram.utils.glass.source.GlassSourceRenderNode;
 import org.telegram.ui.Components.chat.ViewPositionWatcher;
 import org.telegram.ui.Components.glass.GlassTabView;
 import org.telegram.ui.Stories.recorder.HintView2;
-import org.telegram.ui.Wallet.DeltamentMiniPlayerView;
-import org.telegram.ui.Wallet.DeltamentMusicSheet;
+import org.telegram.ui.Wallet.RespeGramMiniPlayerView;
+import org.telegram.ui.Wallet.RespeGramMusicSheet;
 import org.telegram.ui.Wallet.WalletActivity;
 
 import java.util.ArrayList;
@@ -123,7 +123,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     private UpdateLayoutWrapper updateLayoutWrapper;
     private FrameLayout tabsViewWrapper;
-    private DeltamentMiniPlayerView miniPlayerView;
+    private RespeGramMiniPlayerView miniPlayerView;
     private MainTabsLayout tabsView;
     private BlurredBackgroundDrawable tabsViewBackground;
     private View fadeView;
@@ -411,9 +411,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         // RespeGram: floating now-playing capsule above the tab bar. It shows
         // up as soon as a track is playing and stays out of the chat screens,
         // because those are pushed on top as separate fragments.
-        miniPlayerView = new DeltamentMiniPlayerView(context, () -> {
+        miniPlayerView = new RespeGramMiniPlayerView(context, () -> {
             if (getParentActivity() != null) {
-                new DeltamentMusicSheet(getParentActivity()).openPlayer().show();
+                new RespeGramMusicSheet(getParentActivity()).openPlayer().show();
             }
         });
         final FrameLayout.LayoutParams miniPlayerParams = new FrameLayout.LayoutParams(

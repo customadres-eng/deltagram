@@ -447,7 +447,7 @@ public class WalletCardComponent extends FrameLayout implements NotificationCent
         if (frontFace == null) {
             return;
         }
-        View old = frontFace.findViewWithTag("deltagram_qr_hit");
+        View old = frontFace.findViewWithTag("respegram_qr_hit");
         if (old != null) {
             frontFace.removeView(old);
         }
@@ -455,7 +455,7 @@ public class WalletCardComponent extends FrameLayout implements NotificationCent
             return;
         }
         View hit = new View(getContext());
-        hit.setTag("deltagram_qr_hit");
+        hit.setTag("respegram_qr_hit");
         hit.setOnClickListener(listener);
         frontFace.addView(hit, LayoutHelper.createFrame(48, 36, Gravity.LEFT | Gravity.TOP, 242, 74, 0, 0));
     }

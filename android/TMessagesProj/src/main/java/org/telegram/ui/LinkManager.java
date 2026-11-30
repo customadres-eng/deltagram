@@ -106,10 +106,10 @@ public class LinkManager {
         if ("tg".equalsIgnoreCase(scheme))
             return handleTg(uri);
 
-        // The server publishes deltagram:// links (username mentions, app links).
+        // The server publishes respegram:// links (username mentions, app links).
         // Treat them exactly like tg:// so they open the in-app profile instead
         // of falling through to the web browser.
-        if ("deltagram".equalsIgnoreCase(scheme))
+        if ("respegram".equalsIgnoreCase(scheme))
             return handleTg(uri.buildUpon().scheme("tg").build());
 
         if ("ton".equalsIgnoreCase(scheme))

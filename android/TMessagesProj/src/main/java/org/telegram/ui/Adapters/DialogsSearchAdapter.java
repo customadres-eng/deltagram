@@ -34,7 +34,7 @@ import org.telegram.SQLite.SQLiteCursor;
 import org.telegram.SQLite.SQLitePreparedStatement;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ChatObject;
-import org.telegram.messenger.DeltaGramUi;
+import org.telegram.messenger.RespeGramUi;
 import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.FileLog;
@@ -1154,7 +1154,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
             parsedQuery = null;
         }
         String parsedPrefix = null;
-        if (DeltaGramUi.searchFilters() && parsedQuery != null && parsedQuery.length() >= 2 && parsedQuery.charAt(1) == ':') {
+        if (RespeGramUi.searchFilters() && parsedQuery != null && parsedQuery.length() >= 2 && parsedQuery.charAt(1) == ':') {
             final char kind = Character.toLowerCase(parsedQuery.charAt(0));
             if (kind == 'g' || kind == 'c' || kind == 'u' || kind == 'b') {
                 parsedPrefix = String.valueOf(kind);

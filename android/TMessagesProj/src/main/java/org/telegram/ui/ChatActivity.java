@@ -156,7 +156,7 @@ import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.ChatThemeController;
 import org.telegram.utils.code.highlight.CodeHighlighting;
 import org.telegram.messenger.ContactsController;
-import org.telegram.messenger.DeltaGramUi;
+import org.telegram.messenger.RespeGramUi;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.DocumentObject;
 import org.telegram.messenger.DownloadController;
@@ -3801,7 +3801,7 @@ public class ChatActivity extends BaseFragment implements
                 } else if (id == dg_mark_read) {
                     dgMarkAsRead();
                 } else if (id == dg_chat_stats) {
-                    presentFragment(DeltaGramChatStatsActivity.of(dialog_id));
+                    presentFragment(RespeGramChatStatsActivity.of(dialog_id));
                 } else if (id == charge_fee ) {
                     long user_id = dialog_id;
                     long parent_id = 0;
@@ -4482,13 +4482,13 @@ public class ChatActivity extends BaseFragment implements
                 feeItemText.setVisibility(View.GONE);
             }
             if (headerItem != null) {
-                if (DeltaGramUi.copyLinkMenu()) {
+                if (RespeGramUi.copyLinkMenu()) {
                     final String dgUsername = dgPublicUsername();
                     if (!TextUtils.isEmpty(dgUsername)) {
                         headerItem.lazilyAddSubItem(copy_link, R.drawable.msg_link, "Копировать ссылку");
                     }
                 }
-                if (DeltaGramUi.chatOverflow() && chatMode == 0 && !isTopic) {
+                if (RespeGramUi.chatOverflow() && chatMode == 0 && !isTopic) {
                     headerItem.lazilyAddSubItem(dg_mark_read, R.drawable.msg_markunread, "Отметить прочитанным");
                 }
                 headerItem.lazilyAddSubItem(dg_chat_stats, R.drawable.msg_stats, "Итоги чата");
@@ -14262,7 +14262,7 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private void hideFloatingDateView(boolean animated) {
-        if (DeltaGramUi.stickyDates() && !isQuickRepliesOrWelcomeMessagesMode()) {
+        if (RespeGramUi.stickyDates() && !isQuickRepliesOrWelcomeMessagesMode()) {
             return;
         }
         if (floatingDateView.getTag() != null && !currentFloatingDateOnScreen && (!scrollingFloatingDate || currentFloatingTopIsNotMessage)) {
@@ -19156,7 +19156,7 @@ public class ChatActivity extends BaseFragment implements
             } else {
                 if (keyboardSize <= AndroidUtilities.dp(20)) {
                     chatEmojiViewPadding = chatActivityEnterView.isPopupShowing() ? chatActivityEnterView.getEmojiPadding() : 0;
-                    if (DeltaGramUi.fixedKeyboardPanel() && chatActivityEnterView.isPopupShowing() && dgLastKeyboardHeight > 0) {
+                    if (RespeGramUi.fixedKeyboardPanel() && chatActivityEnterView.isPopupShowing() && dgLastKeyboardHeight > 0) {
                         chatEmojiViewPadding = Math.max(chatEmojiViewPadding, dgLastKeyboardHeight);
                     }
                 } else {

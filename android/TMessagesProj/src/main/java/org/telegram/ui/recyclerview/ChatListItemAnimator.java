@@ -19,7 +19,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BuildVars;
-import org.telegram.messenger.DeltaGramUi;
+import org.telegram.messenger.RespeGramUi;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.MessageObject;
@@ -329,7 +329,7 @@ public class ChatListItemAnimator extends DefaultItemAnimator {
     public boolean animateAdd(RecyclerView.ViewHolder holder) {
         resetAnimation(holder);
         holder.itemView.setAlpha(0);
-        final boolean dgFromBottom = shouldAnimateEnterFromBottom || DeltaGramUi.messageAnim();
+        final boolean dgFromBottom = shouldAnimateEnterFromBottom || RespeGramUi.messageAnim();
         if (!dgFromBottom) {
             holder.itemView.setScaleX(0.9f);
             holder.itemView.setScaleY(0.9f);
@@ -347,7 +347,7 @@ public class ChatListItemAnimator extends DefaultItemAnimator {
         final ViewPropertyAnimator animation = view.animate();
         mAddAnimations.add(holder);
         int dgStartY = addedItemsHeight;
-        if (DeltaGramUi.messageAnim() && dgStartY == 0) {
+        if (RespeGramUi.messageAnim() && dgStartY == 0) {
             dgStartY = AndroidUtilities.dp(18);
         }
         view.setTranslationY(dgStartY);
@@ -1406,7 +1406,7 @@ public class ChatListItemAnimator extends DefaultItemAnimator {
         }
         final View view = holder.itemView;
         mAddAnimations.add(holder);
-        if (DeltaGramUi.messageAnim() && view.getTranslationY() == 0) {
+        if (RespeGramUi.messageAnim() && view.getTranslationY() == 0) {
             view.setTranslationY(AndroidUtilities.dp(18));
         }
         if (holder == greetingsSticker) {

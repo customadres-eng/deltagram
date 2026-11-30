@@ -753,8 +753,8 @@ public class ConnectionsManager extends BaseController {
         native_switchBackend(currentAccount, restart);
     }
 
-    public byte[] signDeltaGram(byte[] data) {
-        return native_signDeltaGram(currentAccount, data);
+    public byte[] signRespeGram(byte[] data) {
+        return native_signRespeGram(currentAccount, data);
     }
 
     public boolean isTestBackend() {
@@ -1039,7 +1039,7 @@ public class ConnectionsManager extends BaseController {
     public static native int native_getCurrentPingTime(int currentAccount);
     public static native int native_getCurrentDatacenterId(int currentAccount);
     public static native long native_getCurrentAuthKeyId(int currentAccount);
-    public static native byte[] native_signDeltaGram(int currentAccount, byte[] data);
+    public static native byte[] native_signRespeGram(int currentAccount, byte[] data);
     public static native int native_getTimeDifference(int currentAccount);
     public static native void native_sendRequest(int currentAccount, long object, int flags, int datacenterId, int connectionType, boolean immediate, int requestToken, int downloadSize);
     public static native void native_cancelRequest(int currentAccount, int token, boolean notifyServer);

@@ -158,7 +158,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         // RespeGram: the animated Telegram plane is replaced by the static D
         // mark. The native intro renderer only knows Telegram artwork, so the
         // texture view is hidden and a real logo image is shown in its place.
-        logoDrawable = context.getResources().getDrawable(R.drawable.deltament_logo).mutate();
+        logoDrawable = context.getResources().getDrawable(R.drawable.respegram_logo).mutate();
         titles[0] = new SpannableStringBuilder("RespeGram");
 
 
@@ -253,7 +253,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         frameLayout2.addView(textureView, LayoutHelper.createFrame(ICON_WIDTH_DP, ICON_HEIGHT_DP, Gravity.CENTER));
         textureView.setVisibility(View.GONE);
         ImageView introLogo = new ImageView(context);
-        introLogo.setImageResource(R.drawable.deltament_logo);
+        introLogo.setImageResource(R.drawable.respegram_logo);
         introLogo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         frameLayout2.addView(introLogo, LayoutHelper.createFrame(ICON_HEIGHT_DP, ICON_HEIGHT_DP, Gravity.CENTER));
         textureView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {

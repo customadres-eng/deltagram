@@ -74,7 +74,7 @@ import org.telegram.messenger.FileLog;
 import org.telegram.messenger.ImageLocation;
 import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.LiteMode;
-import org.telegram.messenger.DeltaGramUi;
+import org.telegram.messenger.RespeGramUi;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessageObject;
@@ -4843,7 +4843,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     (int) avatarImage.getImageY(),
                     (int) avatarImage.getImageX2(),
                     (int) avatarImage.getImageY2());
-            org.telegram.messenger.DeltagramFrames.paint(canvas, frameBounds, currentDialogId, this);
+            org.telegram.messenger.RespeGramFrames.paint(canvas, frameBounds, currentDialogId, this);
         }
 
         if (animatingArchiveAvatar) {
@@ -5015,11 +5015,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             }
         }
 
-        if (DeltaGramUi.dialogStripe() && currentDialogId != 0 && !drawArchive && (unreadCount != 0 || markUnread)) {
+        if (RespeGramUi.dialogStripe() && currentDialogId != 0 && !drawArchive && (unreadCount != 0 || markUnread)) {
             if (dgStripePaint == null) {
                 dgStripePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             }
-            dgStripePaint.setColor(DeltaGramUi.nameColorFor(currentDialogId));
+            dgStripePaint.setColor(RespeGramUi.nameColorFor(currentDialogId));
             dgStripePaint.setAlpha(220);
             final int stripeWidth = dp(3);
             final int left = LocaleController.isRTL ? getMeasuredWidth() - stripeWidth : 0;

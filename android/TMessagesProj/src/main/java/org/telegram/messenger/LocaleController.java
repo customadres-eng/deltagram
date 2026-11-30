@@ -728,7 +728,7 @@ public class LocaleController {
         }
 
         systemDefaultLocale = Locale.getDefault();
-        is24HourFormat = DeltaGramUi.resolve24HourFormat();
+        is24HourFormat = RespeGramUi.resolve24HourFormat();
         LocaleInfo currentInfo = null;
         boolean override = false;
 
@@ -2074,7 +2074,7 @@ public class LocaleController {
         if (changingConfiguration) {
             return;
         }
-        is24HourFormat = DeltaGramUi.resolve24HourFormat();
+        is24HourFormat = RespeGramUi.resolve24HourFormat();
         systemDefaultLocale = newConfig.locale;
         if (languageOverride != null) {
             LocaleInfo toSet = currentLocaleInfo;
@@ -2113,8 +2113,8 @@ public class LocaleController {
     }
 
     public static String formatDateChat(long date, boolean checkYear) {
-        if (DeltaGramUi.fullDate()) {
-            final String full = DeltaGramUi.formatNumericDate(date);
+        if (RespeGramUi.fullDate()) {
+            final String full = RespeGramUi.formatNumericDate(date);
             if (!TextUtils.isEmpty(full)) {
                 return full;
             }
@@ -2140,8 +2140,8 @@ public class LocaleController {
         return formatSmallDateChat(date, false);
     }
     public static String formatSmallDateChat(long date, boolean full) {
-        if (DeltaGramUi.fullDate()) {
-            final String fullDate = DeltaGramUi.formatNumericDate(date);
+        if (RespeGramUi.fullDate()) {
+            final String fullDate = RespeGramUi.formatNumericDate(date);
             if (!TextUtils.isEmpty(fullDate)) {
                 return fullDate;
             }

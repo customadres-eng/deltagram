@@ -276,5 +276,5 @@
     <string name="RemindTodayAt">\'Нагадати сьогодні,\' HH:mm</string>
     <string name="RemindDayAt">\'Нагадати\' d MMM\',\' HH:mm</string>
     <string name="RemindDayYearAt">\'Нагадати\' d MMM yyyy\',\' HH:mm</string>
-    <string name="DeltaGramSetBanner">Встановити банер</string>
+    <string name="RespeGramSetBanner">Встановити банер</string>
 </resources>

@@ -121,7 +121,7 @@ public class AvatarDrawable extends Drawable {
     private Theme.ResourcesProvider resourcesProvider;
     private boolean invalidateTextLayout;
     // RespeGram: id used to look up the cosmetic frame in the public registry.
-    private long deltagramUserId;
+    private long respegramUserId;
 
     public AvatarDrawable() {
         this((Theme.ResourcesProvider) null);
@@ -440,7 +440,7 @@ public class AvatarDrawable extends Drawable {
 
     public void setInfo(long id) {
         invalidateTextLayout = true;
-        deltagramUserId = id;
+        respegramUserId = id;
         hasGradient = true;
         hasAdvancedGradient = false;
         color = getThemedColor(Theme.keys_avatar_background[getColorIndex(id)]);
@@ -460,7 +460,7 @@ public class AvatarDrawable extends Drawable {
 
     public void setInfo(long id, String firstName, String lastName, String custom, Integer customColor, MessagesController.PeerColor profileColor, boolean advancedGradient) {
         invalidateTextLayout = true;
-        deltagramUserId = id;
+        respegramUserId = id;
         if (advancedGradient) {
             hasGradient = false;
             hasAdvancedGradient = true;
@@ -807,7 +807,7 @@ public class AvatarDrawable extends Drawable {
         // RespeGram: cosmetic ring goes on top of the finished avatar, so it is
         // never clipped by the photo or the letter placeholder.
         if (avatarType == AVATAR_TYPE_NORMAL && !drawDeleted) {
-            org.telegram.messenger.DeltagramFrames.paint(canvas, bounds, deltagramUserId);
+            org.telegram.messenger.RespeGramFrames.paint(canvas, bounds, respegramUserId);
         }
     }
 

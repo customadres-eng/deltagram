@@ -64,7 +64,7 @@ import androidx.annotation.Nullable;
 import androidx.core.graphics.ColorUtils;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.DeltaGramUi;
+import org.telegram.messenger.RespeGramUi;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BotInlineKeyboard;
 import org.telegram.messenger.BuildVars;
@@ -3720,7 +3720,7 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
         final boolean dgCompactDate = currentMessageObject != null
                 && currentMessageObject.isDateObject
                 && !isFloating()
-                && DeltaGramUi.compactDates();
+                && RespeGramUi.compactDates();
         if (!dgCompactDate && (currentMessageObject == null || !currentMessageObject.isRepostPreview)) {
             canvas.drawPath(backgroundPath, backgroundPaint);
             if (hasGradientService() && darkenBackgroundPaint.getAlpha() > 0) {

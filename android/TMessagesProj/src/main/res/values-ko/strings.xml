@@ -1136,5 +1136,5 @@
     <string name="RemindDayAt">MMM d HH:mm\'에 알리기\'</string>
     <string name="RemindDayYearAt">yyyy\'년\' M\'월\' d\'일\' HH:mm\'에 알림\'</string>
     <string name="BotsMenuTitle">메뉴</string>
-    <string name="DeltaGramSetBanner">배너 설정</string>
+    <string name="RespeGramSetBanner">배너 설정</string>
 </resources>

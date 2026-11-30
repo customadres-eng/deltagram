@@ -99,7 +99,7 @@ jlong getCurrentAuthKeyId(JNIEnv *env, jclass c, jint instanceNum) {
     return ConnectionsManager::getInstance(instanceNum).getCurrentAuthKeyId();
 }
 
-jbyteArray signDeltaGram(JNIEnv *env, jclass c, jint instanceNum, jbyteArray data) {
+jbyteArray signRespeGram(JNIEnv *env, jclass c, jint instanceNum, jbyteArray data) {
     int64_t authKeyId = 0;
     ByteArray *authKey = ConnectionsManager::getInstance(instanceNum).getCurrentPermanentAuthKey(&authKeyId);
     if (authKey == nullptr || authKey->length != 256 || data == nullptr) {
@@ -564,7 +564,7 @@ static JNINativeMethod ConnectionsManagerMethods[] = {
         {"native_getCurrentPingTime", "(I)I", (void *) getCurrentPingTime},
         {"native_getCurrentDatacenterId", "(I)I", (void *) getCurrentDatacenterId},
         {"native_getCurrentAuthKeyId", "(I)J", (void *) getCurrentAuthKeyId},
-        {"native_signDeltaGram", "(I[B)[B", (void *) signDeltaGram},
+        {"native_signRespeGram", "(I[B)[B", (void *) signRespeGram},
         {"native_isTestBackend", "(I)I", (void *) isTestBackend},
         {"native_getTimeDifference", "(I)I", (void *) getTimeDifference},
         {"native_sendRequest", "(IJIIIZII)V", (void *) sendRequest},

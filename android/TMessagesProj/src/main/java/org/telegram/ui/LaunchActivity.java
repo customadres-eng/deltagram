@@ -235,7 +235,7 @@ import org.telegram.ui.Stories.StoryViewer;
 import org.telegram.ui.Stories.recorder.StoryEntry;
 import org.telegram.ui.Stories.recorder.StoryRecorder;
 import org.telegram.ui.TON.TONIntroActivity;
-import org.telegram.ui.Plugins.DeltamentPluginManager;
+import org.telegram.ui.Plugins.RespeGramPluginManager;
 import org.telegram.ui.Wallet.GramWalletStorageAuth;
 import org.telegram.ui.Wallet.WalletActivity;
 import org.telegram.ui.Wallet.WalletSendSelectSender;
@@ -429,10 +429,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 && (Intent.ACTION_SEND.equals(launchIntent.getAction())
                 || Intent.ACTION_SEND_MULTIPLE.equals(launchIntent.getAction()));
         if (!shareLaunch) {
-            DeltamentStartupSound.playOnLaunch(this);
+            RespeGramStartupSound.playOnLaunch(this);
         }
         // RespeGram plugins: load everything enabled from files/dg_plugins.
-        DeltamentPluginManager.getInstance().init();
+        RespeGramPluginManager.getInstance().init();
         registerReceiver(batteryReceiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         if (BuildVars.DEBUG_VERSION || BuildVars.DEBUG_PRIVATE_VERSION) {
             registerDebugThemeReceiver();
@@ -6134,7 +6134,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     private boolean firstAppUpdateCheck = true;
     public void checkAppUpdate(boolean force, Browser.Progress progress) {
         if (ApplicationLoader.applicationContext != null
-                && ApplicationLoader.applicationContext.getPackageName().startsWith("org.deltagram.android")) {
+                && ApplicationLoader.applicationContext.getPackageName().startsWith("org.respegram.android")) {
             return;
         }
         if (!ApplicationLoader.isStandaloneBuild() && !ApplicationLoader.isBetaBuild()) {
@@ -7294,7 +7294,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         }
         if (UserConfig.getInstance(UserConfig.selectedAccount).unacceptedTermsOfService != null) {
             showTosActivity(UserConfig.selectedAccount, UserConfig.getInstance(UserConfig.selectedAccount).unacceptedTermsOfService);
-        } else if (!ApplicationLoader.applicationContext.getPackageName().startsWith("org.deltagram.android")
+        } else if (!ApplicationLoader.applicationContext.getPackageName().startsWith("org.respegram.android")
                 && SharedConfig.pendingAppUpdate != null && SharedConfig.pendingAppUpdate.can_not_skip) {
             showUpdateActivity(UserConfig.selectedAccount, SharedConfig.pendingAppUpdate, true);
         }

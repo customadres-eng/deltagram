@@ -9077,16 +9077,16 @@ public class MessagesStorage extends BaseController {
 
     /**
      * Computes "chat wrapped" numbers locally from the messages database.
-     * Reads at most {@link DeltaGramChatStats#MAX_SCANNED} newest messages so
+     * Reads at most {@link RespeGramChatStats#MAX_SCANNED} newest messages so
      * huge chats do not block the storage queue for too long.
      */
-    public void getChatStats(long dialogId, DeltaGramChatStats.Callback callback) {
+    public void getChatStats(long dialogId, RespeGramChatStats.Callback callback) {
         storageQueue.postRunnable(() -> {
-            DeltaGramChatStats stats = null;
+            RespeGramChatStats stats = null;
             SQLiteCursor cursor = null;
             try {
                 final long selfId = UserConfig.getInstance(currentAccount).clientUserId;
-                final DeltaGramChatStats.Builder builder = new DeltaGramChatStats.Builder(selfId, dialogId);
+                final RespeGramChatStats.Builder builder = new RespeGramChatStats.Builder(selfId, dialogId);
 
                 int totalMessages = 0;
                 int oldestMid = 0;
@@ -9102,7 +9102,7 @@ public class MessagesStorage extends BaseController {
 
                 cursor = database.queryFinalized(String.format(Locale.US,
                         "SELECT date, data FROM messages_v2 WHERE uid = %d AND date > 0 AND mid > 0 ORDER BY date DESC LIMIT %d",
-                        dialogId, DeltaGramChatStats.MAX_SCANNED));
+                        dialogId, RespeGramChatStats.MAX_SCANNED));
                 while (cursor.next()) {
                     final int date = cursor.intValue(0);
                     final NativeByteBuffer data = cursor.byteBufferValue(1);
@@ -9133,7 +9133,7 @@ public class MessagesStorage extends BaseController {
                 if (cursor != null) {
                     cursor.dispose();
                 }
-                final DeltaGramChatStats result = stats != null ? stats : new DeltaGramChatStats();
+                final RespeGramChatStats result = stats != null ? stats : new RespeGramChatStats();
                 result.dialogId = dialogId;
                 AndroidUtilities.runOnUIThread(() -> callback.run(result));
             }

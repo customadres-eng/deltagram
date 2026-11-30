@@ -6175,7 +6175,7 @@ public class Theme {
         if (accent != null) {
             gradientIcons = accent.fillAccentColors(currentColorsNoAccent, colors);
         }
-        applyDeltagramPalette(colors, currentTheme.isDark());
+        applyRespeGramPalette(colors, currentTheme.isDark());
         applyCalculatedTableColors(currentColorsNoAccent, colors, currentTheme.isDark());
         applyCalculatedArticleCodeColors(currentColorsNoAccent, colors, currentTheme.isDark());
         shouldDrawGradientIcons = gradientIcons;
@@ -6198,7 +6198,7 @@ public class Theme {
      * accent (or a remote theme) can repaint all saturated keys blue/green, so
      * this final pass converts cool hues to red and pins the important accents.
      */
-    private static void applyDeltagramPalette(SparseIntArray colors, boolean dark) {
+    private static void applyRespeGramPalette(SparseIntArray colors, boolean dark) {
         final float[] hsv = getTempHsv(2);
         for (int i = 0; i < colors.size(); i++) {
             final int key = colors.keyAt(i);

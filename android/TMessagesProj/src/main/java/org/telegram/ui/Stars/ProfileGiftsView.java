@@ -392,9 +392,9 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
         try {
             final BitmapFactory.Options options = new BitmapFactory.Options();
             options.inScaled = false;
-            catFlySheet = BitmapFactory.decodeResource(getResources(), R.drawable.deltagram_myaau_fly, options);
-            catHappySheet = BitmapFactory.decodeResource(getResources(), R.drawable.deltagram_myaau_happy, options);
-            catSurprisedSheet = BitmapFactory.decodeResource(getResources(), R.drawable.deltagram_myaau_surprised, options);
+            catFlySheet = BitmapFactory.decodeResource(getResources(), R.drawable.respegram_myaau_fly, options);
+            catHappySheet = BitmapFactory.decodeResource(getResources(), R.drawable.respegram_myaau_happy, options);
+            catSurprisedSheet = BitmapFactory.decodeResource(getResources(), R.drawable.respegram_myaau_surprised, options);
         } catch (Throwable ignore) {
         }
         if (catFlySheet == null || catHappySheet == null || catSurprisedSheet == null) {
@@ -451,7 +451,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
         final float top = catTop();
         final float bottom = catBottom(viewBottom);
         ensureConstellationsLoaded();
-        if (DeltamentProfileMusic.isConstellationsEnabled() && !constellations.isEmpty()
+        if (RespeGramProfileMusic.isConstellationsEnabled() && !constellations.isEmpty()
                 && catRandom.nextFloat() < 0.35f) {
             // Sometimes Paimon flies along a user-drawn constellation instead of
             // a random point, which makes the links feel alive.
@@ -518,7 +518,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
     }
 
     private void updateCat(float dt, long now, float acx, float acy, float avatarRadius, float viewBottom, float visibility) {
-        if (!DeltamentProfileMusic.isCatEnabled()) {
+        if (!RespeGramProfileMusic.isCatEnabled()) {
             return;
         }
         ensureCatLoaded();
@@ -713,7 +713,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
     private void maybeStartDailyGift(long now, float avatarRadius) {
         if (!canDrag || heldGift != null || catState != CAT_WANDER
                 || gifts.isEmpty() || catAlpha < 0.65f
-                || !DeltamentProfileMusic.isGiftOfDayEnabled()) {
+                || !RespeGramProfileMusic.isGiftOfDayEnabled()) {
             return;
         }
         if (draggingGift != null) {
@@ -989,7 +989,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
 
     /** Glowing links between the bubbles, drawn underneath them. */
     private void drawConstellations(Canvas canvas, long now, float visibility) {
-        if (!DeltamentProfileMusic.isConstellationsEnabled() || visibility <= 0.001f) {
+        if (!RespeGramProfileMusic.isConstellationsEnabled() || visibility <= 0.001f) {
             return;
         }
         if (!constellations.isEmpty()) {
@@ -1072,7 +1072,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
     /** The star button that enters the constellation editor, plus its hints. */
     private void drawConstellationButton(Canvas canvas, long now, float visibility) {
         consButtonVisible = false;
-        if (!DeltamentProfileMusic.isConstellationsEnabled() || !canDrag
+        if (!RespeGramProfileMusic.isConstellationsEnabled() || !canDrag
                 || gifts.size() < 2 || heldGift != null || flingSpinStart >= 0L
                 || visibility <= 0.001f) {
             if (heldGift != null || flingSpinStart >= 0L) {
@@ -1323,7 +1323,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
         }
         final long last = prefs.getLong(dailyKey(), 0L);
         // The repeat interval is user-configurable (minutes), default 12 h.
-        final long interval = DeltamentProfileMusic.getGiftOfDayIntervalMinutes() * 60_000L;
+        final long interval = RespeGramProfileMusic.getGiftOfDayIntervalMinutes() * 60_000L;
         return last <= 0L || Math.abs(System.currentTimeMillis() - last) >= interval;
     }
 
@@ -1374,8 +1374,8 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
     }
 
     private void startGiftOfDay(long now, boolean manual) {
-        if (heldGift != null || gifts.isEmpty() || !DeltamentProfileMusic.isCatEnabled()
-                || !DeltamentProfileMusic.isGiftOfDayEnabled()) {
+        if (heldGift != null || gifts.isEmpty() || !RespeGramProfileMusic.isCatEnabled()
+                || !RespeGramProfileMusic.isGiftOfDayEnabled()) {
             return;
         }
         if (catState == CAT_CARRY || catState == CAT_SHOWCASE || catState == CAT_RETURN) {
@@ -1654,9 +1654,9 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
             final float hit = dp(60);
             bounds.set(cx - hit / 2f, cy - hit / 2f, cx + hit / 2f, cy + hit / 2f);
 
-            final int skin = DeltamentBubbleSkins.get();
-            final boolean defaultSkin = DeltamentBubbleSkins.isDefault(skin);
-            final int accent = defaultSkin ? color : DeltamentBubbleSkins.accent(skin);
+            final int skin = RespeGramBubbleSkins.get();
+            final boolean defaultSkin = RespeGramBubbleSkins.isDefault(skin);
+            final int accent = defaultSkin ? color : RespeGramBubbleSkins.accent(skin);
             final float radius = d / 2f;
             final boolean dark = Theme.isCurrentThemeDark();
 
@@ -1747,7 +1747,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
                 skinGlowPaint.setAlpha((int) (64 * alpha));
                 canvas.drawCircle(0, 0, radius, skinGlowPaint);
                 skinRingPaint.setStyle(Paint.Style.STROKE);
-                skinRingPaint.setStrokeWidth(dp(DeltamentBubbleSkins.ringWidth(skin)));
+                skinRingPaint.setStrokeWidth(dp(RespeGramBubbleSkins.ringWidth(skin)));
                 skinRingPaint.setColor(accent);
                 skinRingPaint.setAlpha((int) (225 * alpha));
                 canvas.drawCircle(0, 0, radius - dp(1f), skinRingPaint);
@@ -2030,7 +2030,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
         ensureConstellationsLoaded();
         final boolean musicVisible = visibility > 0.001f
                 && (musicKick > 0.01f || musicLevel > 0.01f);
-        final boolean catOn = DeltamentProfileMusic.isCatEnabled();
+        final boolean catOn = RespeGramProfileMusic.isCatEnabled();
         if (!catOn && (catFlySheet != null || catGift != null || catAlpha > 0f || heldGift != null)) {
             cancelGiftOfDay();
             catGift = null;
@@ -2219,7 +2219,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
 
         // Pass 2: physics. The orbit ring has to stay perfectly round, so the
         // simulation is paused for the duration of the fling.
-        if (!spinning && DeltamentProfileMusic.isPhysicsEnabled()) {
+        if (!spinning && RespeGramProfileMusic.isPhysicsEnabled()) {
             updatePhysics(dt / 1000f, acx, acy, avatarRadius, spinning);
         } else {
             final float decay = (float) Math.exp(-dt / 90f);
@@ -2452,8 +2452,8 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
     /** Smooths the analytic beat clock so the visuals never jitter. */
     private void updateMusicPulse(float dt) {
         musicTime += dt / 1000f;
-        final float beat = DeltamentProfileMusic.getBeat();
-        final float level = DeltamentProfileMusic.getLevel();
+        final float beat = RespeGramProfileMusic.getBeat();
+        final float level = RespeGramProfileMusic.getLevel();
         if (beat >= musicKick) {
             musicKick = beat;
         } else {
@@ -2466,8 +2466,8 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
     private void drawMusicVisualizer(Canvas canvas, float acx, float acy, float avatarRadius, float visibility) {
         if (avatarRadius <= 0f) return;
 
-        final int skin = DeltamentBubbleSkins.get();
-        final int accent = DeltamentBubbleSkins.isDefault(skin) ? 0xFFFFFFFF : DeltamentBubbleSkins.accent(skin);
+        final int skin = RespeGramBubbleSkins.get();
+        final int accent = RespeGramBubbleSkins.isDefault(skin) ? 0xFFFFFFFF : RespeGramBubbleSkins.accent(skin);
         ensureMusicGlowShader(avatarRadius, accent);
 
         final float kick = musicKick;

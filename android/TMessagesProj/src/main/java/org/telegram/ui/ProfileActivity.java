@@ -151,10 +151,10 @@ import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.DocumentObject;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLoader;
-import org.telegram.messenger.DeltagramBanners;
-import org.telegram.messenger.DeltagramCards;
-import org.telegram.messenger.DeltagramVerifications;
-import org.telegram.ui.Wallet.DeltamentPublicCardSheet;
+import org.telegram.messenger.RespeGramBanners;
+import org.telegram.messenger.RespeGramCards;
+import org.telegram.messenger.RespeGramVerifications;
+import org.telegram.ui.Wallet.RespeGramPublicCardSheet;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.FlagSecureReason;
 import org.telegram.messenger.ImageLoader;
@@ -279,10 +279,10 @@ import org.telegram.ui.Components.Premium.boosts.UserSelectorBottomSheet;
 import org.telegram.ui.Components.ProfileGalleryView;
 import org.telegram.ui.Components.ProfileGooeyView;
 import org.telegram.ui.Components.ProfileMusicView;
-import org.telegram.ui.Wallet.DeltamentMusicPlayer;
-import org.telegram.ui.Wallet.DeltamentMusicPlayerFragment;
-import org.telegram.ui.Wallet.DeltamentMusicSheet;
-import org.telegram.ui.Wallet.DeltamentSoundCloudClient;
+import org.telegram.ui.Wallet.RespeGramMusicPlayer;
+import org.telegram.ui.Wallet.RespeGramMusicPlayerFragment;
+import org.telegram.ui.Wallet.RespeGramMusicSheet;
+import org.telegram.ui.Wallet.RespeGramSoundCloudClient;
 import org.telegram.ui.Components.ProfileBalanceView;
 import org.telegram.ui.Wallet.GramWallet;
 import org.telegram.ui.Wallet.ProfileWalletCardDialog;
@@ -416,7 +416,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private ProfileActionsView actionsView;
     private MessagesController.SavedMusicList savedMusicList;
     private ProfileMusicView musicView;
-    private DeltamentMusicPlayer.Listener profileMusicListener;
+    private RespeGramMusicPlayer.Listener profileMusicListener;
     private ProfileBalanceView balanceView;
     private AnimatedStatusView animatedStatusView;
     private AvatarImageView avatarImage;
@@ -1456,7 +1456,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 final float progressToGradient = (playProfileAnimation == 0 ? 1f : avatarAnimationProgress) * hasColorAnimated.set(hasColorById);
                 Bitmap banner = null;
                 if (userId != 0 && currentChat == null && getMeasuredWidth() > 0 && y1 > 0) {
-                    banner = org.telegram.messenger.DeltagramBanners.bitmapFor(userId, this::invalidate);
+                    banner = org.telegram.messenger.RespeGramBanners.bitmapFor(userId, this::invalidate);
                 }
                 if (banner != null && !banner.isRecycled()) {
                     // RespeGram: an uploaded profile banner replaces the color
@@ -2335,9 +2335,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
         // RespeGram: mirror the track that the built-in player is streaming in
         // the profile music pill, so the header really is "musical".
-        profileMusicListener = new DeltamentMusicPlayer.Listener() {
+        profileMusicListener = new RespeGramMusicPlayer.Listener() {
             @Override
-            public void onTrackChanged(DeltamentSoundCloudClient.Track track) {
+            public void onTrackChanged(RespeGramSoundCloudClient.Track track) {
                 AndroidUtilities.runOnUIThread(ProfileActivity.this::updateMusicPill);
             }
 
@@ -2346,7 +2346,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 AndroidUtilities.runOnUIThread(ProfileActivity.this::updateMusicPill);
             }
         };
-        DeltamentMusicPlayer.getInstance().addListener(profileMusicListener);
+        RespeGramMusicPlayer.getInstance().addListener(profileMusicListener);
         updateRowsIds();
         if (listAdapter != null) {
             listAdapter.notifyDataSetChanged();
@@ -2498,7 +2498,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         getNotificationCenter().removeObserver(this, NotificationCenter.updatedChatRanks);
         NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.emojiLoaded);
         if (profileMusicListener != null) {
-            DeltamentMusicPlayer.getInstance().removeListener(profileMusicListener);
+            RespeGramMusicPlayer.getInstance().removeListener(profileMusicListener);
             profileMusicListener = null;
         }
         if (avatarsViewPager != null) {
@@ -2940,7 +2940,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 } else if (id == edit_info) {
                     presentFragment(new UserInfoActivity());
                 } else if (id == music_item) {
-                    new DeltamentMusicSheet(getParentActivity()).show();
+                    new RespeGramMusicSheet(getParentActivity()).show();
                 } else if (id == edit_color) {
 //                    if (!getUserConfig().isPremium()) {
 //                        showDialog(new PremiumFeatureBottomSheet(ProfileActivity.this, PremiumPreviewFragment.PREMIUM_FEATURE_NAME_COLOR, true));
@@ -3973,17 +3973,17 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             }
             // RespeGram: the music pill opens the SoundCloud/chat music sheet.
             // Long press still opens the full-screen player for the saved track.
-            musicView.setOnClickListener(v -> new DeltamentMusicSheet(getParentActivity()).show());
+            musicView.setOnClickListener(v -> new RespeGramMusicSheet(getParentActivity()).show());
             musicView.setOnLongClickListener(v -> {
                 if (userInfo != null && userInfo.saved_music != null) {
                     MessagesController.SavedMusicList list = new MessagesController.SavedMusicList(currentAccount, getDialogId());
                     list.setup(userInfo.saved_music);
                     if (!list.list.isEmpty()) {
-                        presentFragment(new DeltamentMusicPlayerFragment(list.list.get(0)));
+                        presentFragment(new RespeGramMusicPlayerFragment(list.list.get(0)));
                         return true;
                     }
                 }
-                presentFragment(new DeltamentMusicPlayerFragment());
+                presentFragment(new RespeGramMusicPlayerFragment());
                 return true;
             });
 
@@ -5459,7 +5459,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                             (int) getImageReceiver().getImageY(),
                             (int) getImageReceiver().getImageX2(),
                             (int) getImageReceiver().getImageY2());
-                    org.telegram.messenger.DeltagramFrames.paint(canvas, frameBounds, userId, this);
+                    org.telegram.messenger.RespeGramFrames.paint(canvas, frameBounds, userId, this);
                 }
             }
         };
@@ -7684,13 +7684,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             }
             return true;
         } else if (position == cardsRow) {
-            org.telegram.messenger.DeltagramCards.PublicCard publicCard =
-                    org.telegram.messenger.DeltagramCards.cardFor(userId);
+            org.telegram.messenger.RespeGramCards.PublicCard publicCard =
+                    org.telegram.messenger.RespeGramCards.cardFor(userId);
             if (publicCard != null && getParentActivity() != null) {
-                showDialog(new org.telegram.ui.Wallet.DeltamentPublicCardSheet(
+                showDialog(new org.telegram.ui.Wallet.RespeGramPublicCardSheet(
                         getParentActivity(), currentAccount, publicCard, 0, resourcesProvider));
             } else {
-                org.telegram.messenger.DeltagramCards.refreshRegistry(currentAccount);
+                org.telegram.messenger.RespeGramCards.refreshRegistry(currentAccount);
             }
             return true;
         } else if (position == noteRow) {
@@ -9969,7 +9969,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             } catch (Exception ignored) {
             }
         } else {
-            DeltagramCards.PublicCard publicCard = DeltagramCards.cardFor(userId);
+            RespeGramCards.PublicCard publicCard = RespeGramCards.cardFor(userId);
             if (publicCard != null) {
                 ton = publicCard.ton;
                 stars = publicCard.stars;
@@ -9981,12 +9981,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void openCardsSheet(int kind) {
-        DeltagramCards.PublicCard publicCard = DeltagramCards.cardFor(userId);
+        RespeGramCards.PublicCard publicCard = RespeGramCards.cardFor(userId);
         if (publicCard == null || getParentActivity() == null) {
-            DeltagramCards.refreshRegistry(currentAccount);
+            RespeGramCards.refreshRegistry(currentAccount);
             return;
         }
-        showDialog(new DeltamentPublicCardSheet(getParentActivity(), currentAccount, publicCard, kind, resourcesProvider));
+        showDialog(new RespeGramPublicCardSheet(getParentActivity(), currentAccount, publicCard, kind, resourcesProvider));
     }
 
     private void startAvatarParallax() {
@@ -10039,8 +10039,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
     public void onResume() {
         super.onResume();
-        org.telegram.messenger.DeltagramCards.addListener(cardsRegistryListener);
-        org.telegram.messenger.DeltagramCards.refreshRegistry(currentAccount);
+        org.telegram.messenger.RespeGramCards.addListener(cardsRegistryListener);
+        org.telegram.messenger.RespeGramCards.refreshRegistry(currentAccount);
         if (sharedMediaLayout != null) {
             sharedMediaLayout.onResume();
         }
@@ -10092,7 +10092,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     public void onPause() {
         super.onPause();
         stopAvatarParallax();
-        org.telegram.messenger.DeltagramCards.removeListener(cardsRegistryListener);
+        org.telegram.messenger.RespeGramCards.removeListener(cardsRegistryListener);
         if (undoView != null) {
             undoView.hide(true, 0);
         }
@@ -11675,7 +11675,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         if (musicView == null) {
             return;
         }
-        final DeltamentSoundCloudClient.Track track = DeltamentMusicPlayer.getInstance().currentTrack;
+        final RespeGramSoundCloudClient.Track track = RespeGramMusicPlayer.getInstance().currentTrack;
         if (track != null) {
             final String artist = TextUtils.isEmpty(track.artist) ? "RespeGram Music" : track.artist;
             final String title = TextUtils.isEmpty(track.title) ? "" : " — " + track.title;
@@ -12078,7 +12078,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 long verificationIcon = user.bot_verification_icon != 0
                         ? user.bot_verification_icon
                         : userInfo != null && userInfo.bot_verification != null
-                        ? userInfo.bot_verification.icon : DeltagramVerifications.iconFor(userId);
+                        ? userInfo.bot_verification.icon : RespeGramVerifications.iconFor(userId);
                 if (leftIcon == null && currentEncryptedChat == null && verificationIcon != 0) {
                     nameTextView.setLeftDrawableOutside(true);
                     leftIcon = getBotVerificationDrawable(verificationIcon, false);
@@ -12848,7 +12848,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         if (imageUpdater != null) {
             otherItem.addSubItem(set_as_main, R.drawable.msg_openprofile, LocaleController.getString(R.string.SetAsMain));
             otherItem.addSubItem(gallery_menu_save, R.drawable.msg_gallery, LocaleController.getString(R.string.SaveToGallery));
-            otherItem.addSubItem(gallery_menu_set_banner, R.drawable.msg_gallery, LocaleController.getString(R.string.DeltaGramSetBanner));
+            otherItem.addSubItem(gallery_menu_set_banner, R.drawable.msg_gallery, LocaleController.getString(R.string.RespeGramSetBanner));
             //otherItem.addSubItem(edit_avatar, R.drawable.photo_paint, LocaleController.getString(R.string.EditPhoto));
             otherItem.addSubItem(delete_avatar, R.drawable.msg_delete, LocaleController.getString(R.string.Delete));
         } else {
@@ -13413,14 +13413,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         intent.setType("image/*");
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         try {
-            startActivityForResult(Intent.createChooser(intent, LocaleController.getString(R.string.DeltaGramSetBanner)), 5002);
+            startActivityForResult(Intent.createChooser(intent, LocaleController.getString(R.string.RespeGramSetBanner)), 5002);
         } catch (Exception e) {
             FileLog.e(e);
             try {
                 Intent fallback = new Intent(Intent.ACTION_GET_CONTENT);
                 fallback.setType("image/*");
                 fallback.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                startActivityForResult(Intent.createChooser(fallback, LocaleController.getString(R.string.DeltaGramSetBanner)), 5002);
+                startActivityForResult(Intent.createChooser(fallback, LocaleController.getString(R.string.RespeGramSetBanner)), 5002);
             } catch (Exception second) {
                 FileLog.e(second);
                 BulletinFactory.of(this).createErrorBulletin("Не удалось открыть выбор фото").show();
@@ -13467,12 +13467,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             bitmap.compress(Bitmap.CompressFormat.JPEG, 86, out);
             byte[] bytes = out.toByteArray();
             bitmap.recycle();
-            DeltagramCards.uploadBanner(currentAccount, bytes, "image/jpeg", (token, error) -> {
+            RespeGramCards.uploadBanner(currentAccount, bytes, "image/jpeg", (token, error) -> {
                 if (error != null || TextUtils.isEmpty(token)) {
                     BulletinFactory.of(this).createErrorBulletin(error != null ? error : "Баннер не сохранён").show();
                     return;
                 }
-                DeltagramBanners.setUploaded(getUserConfig().getClientUserId(), token, bytes);
+                RespeGramBanners.setUploaded(getUserConfig().getClientUserId(), token, bytes);
                 BulletinFactory.of(this).createSuccessBulletin("Баннер обновлён").show();
                 if (listAdapter != null) listAdapter.notifyDataSetChanged();
                 if (topView != null) topView.invalidate();
@@ -14042,15 +14042,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         int dc = getConnectionsManager().getCurrentDatacenterId();
                         detailCell.setTextAndValue("ID: " + userId, dc > 0 ? "DC" + dc : "", false);
                     } else if (position == cardsRow) {
-                        org.telegram.messenger.DeltagramCards.PublicCard publicCard =
-                                org.telegram.messenger.DeltagramCards.cardFor(userId);
+                        org.telegram.messenger.RespeGramCards.PublicCard publicCard =
+                                org.telegram.messenger.RespeGramCards.cardFor(userId);
                         if (publicCard == null) {
                             detailCell.setTextAndValue("Карты RespeGram", "…", false);
-                            org.telegram.messenger.DeltagramCards.refreshRegistry(currentAccount);
+                            org.telegram.messenger.RespeGramCards.refreshRegistry(currentAccount);
                         } else {
                             detailCell.setTextAndValue(
                                     "GRAM " + GramWallet.formatGrams(publicCard.ton) + "  ·  ⭐ " + LocaleController.formatNumber(publicCard.stars, ' '),
-                                    "≈ " + org.telegram.messenger.DeltagramCurrency.fromTon(publicCard.ton), false);
+                                    "≈ " + org.telegram.messenger.RespeGramCurrency.fromTon(publicCard.ton), false);
                         }
                     } else if (position == phoneRow) {
                         String text;
@@ -14553,7 +14553,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         TLObject obj = getMessagesController().getUserOrChat(did);
                         TL_bots.BotVerification bot_verification = userInfo != null ? userInfo.bot_verification : chatInfo != null ? chatInfo.bot_verification : null;
                         long fallbackIcon = userId != 0 && bot_verification == null
-                                ? DeltagramVerifications.iconFor(userId) : 0;
+                                ? RespeGramVerifications.iconFor(userId) : 0;
                         Long bot_manager_id = userInfo != null && TLObject.hasFlag(userInfo.flags2, TLObject.FLAG_25) ? userInfo.bot_manager_id : null;
                         if (botAppRow >= 0 || bot_verification != null || fallbackIcon != 0 || bot_manager_id != null) {
                             cell.setFixedSize(0);

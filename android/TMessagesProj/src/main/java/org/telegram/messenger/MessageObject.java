@@ -9200,7 +9200,7 @@ public class MessageObject {
                 } else {
                     layoutPaint = Theme.chat_msgTextCodePaint;
                 }
-                if (!DeltaGramUi.monoCode()) {
+                if (!RespeGramUi.monoCode()) {
                     layoutPaint = new TextPaint(layoutPaint);
                     layoutPaint.setTypeface(Typeface.DEFAULT);
                 }
@@ -9676,7 +9676,7 @@ public class MessageObject {
                     } else {
                         layoutPaint = Theme.chat_msgTextCodePaint;
                     }
-                    if (!DeltaGramUi.monoCode()) {
+                    if (!RespeGramUi.monoCode()) {
                         layoutPaint = new TextPaint(layoutPaint);
                         layoutPaint.setTypeface(Typeface.DEFAULT);
                     }

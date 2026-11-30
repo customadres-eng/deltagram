@@ -36,7 +36,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.ContactsController;
-import org.telegram.messenger.DeltaGramUi;
+import org.telegram.messenger.RespeGramUi;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
@@ -1854,7 +1854,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
             }
         }
 
-        if (DeltaGramUi.unreadOnly() && dialogsType == DialogsActivity.DIALOGS_TYPE_DEFAULT) {
+        if (RespeGramUi.unreadOnly() && dialogsType == DialogsActivity.DIALOGS_TYPE_DEFAULT) {
             for (int i = 0; i < itemInternals.size(); ++i) {
                 ItemInternal item = itemInternals.get(i);
                 if (item.viewType == VIEW_TYPE_DIALOG && item.dialog != null

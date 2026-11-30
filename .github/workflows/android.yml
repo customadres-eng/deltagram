@@ -76,7 +76,7 @@ jobs:
         run: ccache --show-stats || true
       - uses: actions/upload-artifact@v4
         with:
-          name: DeltaGram-debug
+          name: RespeGram-debug
           path: android/TMessagesProj_App/build/outputs/apk/afat/debug/app.apk
       - name: Save ccache
         # actions/cache skips its save step when the job fails, which is why

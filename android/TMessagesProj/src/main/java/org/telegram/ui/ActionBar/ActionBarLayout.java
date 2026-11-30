@@ -63,7 +63,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.DeltaGramUi;
+import org.telegram.messenger.RespeGramUi;
 import org.telegram.messenger.AnimationNotificationsLocker;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.FileLog;
@@ -1533,7 +1533,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                         }
                         return false;
                     }
-                    final int dgSwipeMode = DeltaGramUi.getEdgeSwipeMode();
+                    final int dgSwipeMode = RespeGramUi.getEdgeSwipeMode();
                     if (dgSwipeMode == 2) {
                         maybeStartTracking = false;
                         startedTracking = false;

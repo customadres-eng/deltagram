@@ -11653,7 +11653,7 @@
     <string name="NoPaidMessagesTokenUsed">un1 used your QR code and can message you for free</string>
     <string name="NoPaidMessagesTokenUsedOut">You used the QR code of un1 and can message them for free</string>
     <string name="NoPaidMessagesTokenImported">You can now message **%1$s** for free.</string>
-    <string name="DeltaGramSetBanner">Set banner</string>
+    <string name="RespeGramSetBanner">Set banner</string>
     <string name="WidgetStopped">Widget stopped</string>
     <string name="WidgetLoading">Loading widget…</string>
     <string name="WidgetLoadFailed">Widget failed to load</string>

@@ -47,7 +47,7 @@ public class BackupImageView extends View {
     boolean attached;
     // RespeGram: cosmetic frame is painted over a real photo as well, because
     // the AvatarDrawable placeholder is hidden once the image is loaded.
-    private long deltagramFrameUserId;
+    private long respegramFrameUserId;
 
     protected boolean hasBlur;
     protected boolean blurAllowed;
@@ -166,13 +166,13 @@ public class BackupImageView extends View {
 
     public void setForUserOrChat(TLObject object, AvatarDrawable avatarDrawable) {
         imageReceiver.setForUserOrChat(object, avatarDrawable);
-        deltagramFrameUserId = object instanceof org.telegram.tgnet.TLRPC.User ? ((org.telegram.tgnet.TLRPC.User) object).id : 0;
+        respegramFrameUserId = object instanceof org.telegram.tgnet.TLRPC.User ? ((org.telegram.tgnet.TLRPC.User) object).id : 0;
         onNewImageSet();
     }
 
     public void setForUserOrChat(TLObject object, AvatarDrawable avatarDrawable, Object parent) {
         imageReceiver.setForUserOrChat(object, avatarDrawable, parent);
-        deltagramFrameUserId = object instanceof org.telegram.tgnet.TLRPC.User ? ((org.telegram.tgnet.TLRPC.User) object).id : 0;
+        respegramFrameUserId = object instanceof org.telegram.tgnet.TLRPC.User ? ((org.telegram.tgnet.TLRPC.User) object).id : 0;
         onNewImageSet();
     }
 
@@ -360,14 +360,14 @@ public class BackupImageView extends View {
         if (blurAllowed) {
             blurImageReceiver.draw(canvas);
         }
-        if (deltagramFrameUserId != 0) {
+        if (respegramFrameUserId != 0) {
             android.graphics.Rect frameBounds = AndroidUtilities.rectTmp2;
             frameBounds.set(
                     (int) imageReceiver.getImageX(),
                     (int) imageReceiver.getImageY(),
                     (int) imageReceiver.getImageX2(),
                     (int) imageReceiver.getImageY2());
-            org.telegram.messenger.DeltagramFrames.paint(canvas, frameBounds, deltagramFrameUserId, this);
+            org.telegram.messenger.RespeGramFrames.paint(canvas, frameBounds, respegramFrameUserId, this);
         }
     }
 

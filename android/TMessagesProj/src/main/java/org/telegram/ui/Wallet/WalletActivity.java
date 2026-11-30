@@ -170,9 +170,9 @@ public class WalletActivity extends UniversalFragment implements NotificationCen
     private WalletCardComponent card;
     private View cardShadowView;
     private int cardItemPosition;
-    // RespeGram: the TON and Stars cards from Deltament, shown above the
+    // RespeGram: the TON and Stars cards from RespeGram, shown above the
     // on-chain Gram wallet card on the "Деньги" screen.
-    private DeltamentMoneyCardsView moneyCards;
+    private RespeGramMoneyCardsView moneyCards;
     private FrameLayout cardLayer;
     private int maxCardHeight;
     private boolean topOverscrollVisible;
@@ -415,10 +415,10 @@ public class WalletActivity extends UniversalFragment implements NotificationCen
                 o.dismiss();
                 presentFragment(new WalletTonConnectSessionsFragment());
             })
-            // RespeGram: rewards from the Deltament marketplace live on the
+            // RespeGram: rewards from the RespeGram marketplace live on the
             // account's TON card. The native wallet is the on-chain GRAM wallet,
-            // so the card opens in the Deltament profile where it is managed.
-            .add(R.drawable.wallet_card_info, "TON-карта DeltaMent", () -> {
+            // so the card opens in the RespeGram profile where it is managed.
+            .add(R.drawable.wallet_card_info, "TON-карта RespeGram", () -> {
                 o.dismiss();
                 Browser.openUrl(getContext(), "https://dltagram.duckdns.org/profile");
             })
@@ -3640,7 +3640,7 @@ public class WalletActivity extends UniversalFragment implements NotificationCen
         // height instead of inserting/removing rows and shifting adapter positions.
         items.add(UItem.asCustomShadow(walletTopPanelContainer));
         if (moneyCards == null) {
-            moneyCards = new DeltamentMoneyCardsView(getContext(), currentAccount, this);
+            moneyCards = new RespeGramMoneyCardsView(getContext(), currentAccount, this);
         }
         items.add(UItem.asCustomShadow(moneyCards));
         cardItemPosition = items.size();
