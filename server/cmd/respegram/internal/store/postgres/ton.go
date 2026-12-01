@@ -94,35 +94,43 @@ func (db *DB) ensureMarketUser(ctx context.Context, serverUserID int64) (int64, 
 		return 0, wrap(err)
 	}
 
-	var cents int64
-	err = db.q.QueryRow(ctx, `
-		SELECT (balance_nanoton + 5000000) / 10000000
-		FROM ton_balances
-		WHERE user_id = $1 AND balance_nanoton >= 5000000`, serverUserID).Scan(&cents)
-	if errors.Is(wrap(err), domain.ErrNotFound) {
-		return id, nil
-	}
-	if err != nil {
-		return 0, wrap(err)
-	}
-	if cents <= 0 {
-		return id, nil
-	}
-	if _, err := db.q.Exec(ctx, `
-		UPDATE ton_balances SET balance_nanoton = 0, updated_at = now()
-		WHERE user_id = $1`, serverUserID); err != nil {
-		return 0, wrap(err)
-	}
-	if _, err := db.q.Exec(ctx, `
-		UPDATE respegram_market_users SET balance = balance + $2 WHERE id = $1`, id, cents); err != nil {
-		return 0, wrap(err)
-	}
-	if _, err := db.q.Exec(ctx, `
-		INSERT INTO respegram_market_history (user_id, kind, title, amount)
-		VALUES ($1, 'topup', 'Перенос TON в GRAM', $2)`, id, cents); err != nil {
-		return 0, wrap(err)
+	if err := db.mergeLegacyTONIntoMarket(ctx, serverUserID, id); err != nil {
+		return 0, err
 	}
 	return id, nil
+}
+
+// mergeLegacyTONIntoMarket atomically claims a leftover TON row, zeroes it and
+// credits the shared GRAM balance. FOR UPDATE in the CTE makes two concurrent
+// first requests credit the amount exactly once.
+func (db *DB) mergeLegacyTONIntoMarket(ctx context.Context, serverUserID, marketID int64) error {
+	var merged int64
+	err := db.q.QueryRow(ctx, `
+		WITH claimed AS (
+			SELECT user_id, (balance_nanoton + 5000000) / 10000000 AS cents
+			FROM ton_balances
+			WHERE user_id = $1 AND balance_nanoton >= 5000000
+			FOR UPDATE
+		), zeroed AS (
+			UPDATE ton_balances t
+			SET balance_nanoton = 0, updated_at = now()
+			FROM claimed c
+			WHERE t.user_id = c.user_id
+			RETURNING c.cents
+		), credited AS (
+			UPDATE respegram_market_users m
+			SET balance = balance + c.cents
+			FROM zeroed c
+			WHERE m.id = $2
+			RETURNING c.cents
+		)
+		INSERT INTO respegram_market_history (user_id, kind, title, amount)
+		SELECT $2, 'topup', 'Перенос TON в GRAM', cents FROM credited
+		RETURNING amount`, serverUserID, marketID).Scan(&merged)
+	if errors.Is(wrap(err), domain.ErrNotFound) {
+		return nil
+	}
+	return wrap(err)
 }
 
 // EnsureTONCard returns the account's card address, creating it on first use

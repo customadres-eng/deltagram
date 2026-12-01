@@ -3,7 +3,6 @@ package postgres
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgconn"
@@ -95,33 +94,8 @@ func (db *DB) UpsertUser(ctx context.Context, u domain.User) (domain.User, bool,
 // mergeLegacyTON moves a leftover TON balance into the single GRAM balance.
 // It runs on login and does nothing once the TON row is zero.
 func (db *DB) mergeLegacyTON(ctx context.Context, u *domain.User) error {
-	var cents int64
-	err := db.q.QueryRow(ctx, `
-		SELECT (balance_nanoton + 5000000) / 10000000
-		FROM ton_balances
-		WHERE user_id = $1 AND balance_nanoton >= 5000000`, u.ServerUserID).Scan(&cents)
-	if errors.Is(wrap(err), domain.ErrNotFound) {
-		return nil
-	}
-	if err != nil {
-		return wrap(err)
-	}
-	if cents <= 0 {
-		return nil
-	}
-	if _, err := db.q.Exec(ctx, `
-		UPDATE ton_balances SET balance_nanoton = 0, updated_at = now()
-		WHERE user_id = $1`, u.ServerUserID); err != nil {
-		return wrap(err)
-	}
-	if err := affected(db.q.Exec(ctx, `
-		UPDATE respegram_market_users SET balance = balance + $2 WHERE id = $1`, u.ID, cents)); err != nil {
+	if err := db.mergeLegacyTONIntoMarket(ctx, u.ServerUserID, u.ID); err != nil {
 		return err
-	}
-	if _, err := db.q.Exec(ctx, `
-		INSERT INTO respegram_market_history (user_id, kind, title, amount)
-		VALUES ($1, 'topup', 'Перенос TON в GRAM', $2)`, u.ID, cents); err != nil {
-		return wrap(err)
 	}
 	if err := db.q.QueryRow(ctx, `SELECT balance FROM respegram_market_users WHERE id = $1`, u.ID).Scan(&u.Balance); err != nil {
 		return wrap(err)
