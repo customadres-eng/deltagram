@@ -67,6 +67,8 @@ export function errorText(e: unknown) {
   switch (e.code) {
     case 'no_funds':
       return 'Недостаточно GRAM на балансе'
+    case 'no_stars':
+      return 'Недостаточно звёзд на балансе RespeGram'
     case 'rate_limited':
       return 'Слишком много попыток, подождите пару минут'
     case 'server_unavailable':

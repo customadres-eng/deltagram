@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"math"
@@ -60,6 +61,9 @@ func (w *Wallet) TopUp(ctx context.Context, u domain.User, gram int64) (domain.C
 	stars := int64(math.Ceil(float64(gram) * srv.StarsPerGram))
 	op := network.Op{Key: "topup:" + strconv.FormatInt(u.ID, 10) + ":" + secret.Hex(8), Reason: "RespeGram top up"}
 	if err := net.DebitStars(ctx, op, u.ServerUserID, stars); err != nil {
+		if errors.Is(err, domain.ErrNoFunds) {
+			return 0, fmt.Errorf("%w: недостаточно звёзд на балансе RespeGram", domain.ErrNoStars)
+		}
 		return 0, err
 	}
 	amount := domain.Cents(gram * 100)

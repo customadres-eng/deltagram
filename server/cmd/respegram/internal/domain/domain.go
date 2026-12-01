@@ -20,6 +20,7 @@ func CentsFromFloat(v float64) Cents {
 var (
 	ErrNotFound          = errors.New("not found")
 	ErrNoFunds           = errors.New("not enough balance")
+	ErrNoStars           = errors.New("not enough stars")
 	ErrConflict          = errors.New("conflict")
 	ErrForbidden         = errors.New("forbidden")
 	ErrInvalid           = errors.New("invalid input")

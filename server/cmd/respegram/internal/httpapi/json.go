@@ -43,6 +43,8 @@ func writeErr(w http.ResponseWriter, log *slog.Logger, err error) {
 	switch {
 	case errors.Is(err, domain.ErrNoFunds):
 		status, code = http.StatusPaymentRequired, "no_funds"
+	case errors.Is(err, domain.ErrNoStars):
+		status, code = http.StatusPaymentRequired, "no_stars"
 	case errors.Is(err, domain.ErrNotFound):
 		status, code = http.StatusNotFound, "not_found"
 	case errors.Is(err, domain.ErrInvalid):
