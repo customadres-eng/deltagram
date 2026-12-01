@@ -16,8 +16,8 @@ jobs:
       - name: Build admin web
         working-directory: server/cmd/telesrv-admin/web
         run: npm ci && npm run build
-      - name: Build DeltaMent web
-        working-directory: server/cmd/deltament/web
+      - name: Build RespeGram web
+        working-directory: server/cmd/respegram/web
         run: npm ci && npm run build
       - uses: actions/setup-go@v5
         with:

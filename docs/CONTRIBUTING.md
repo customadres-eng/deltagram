@@ -6,6 +6,6 @@
 - Android: run `./gradlew :TMessagesProj_App:assembleAfatDebug`.
 - Server: `cd server && go build ./...`.
 - Web: `cd server/cmd/telesrv-admin/web && npm ci && npm run build`.
-- DeltaMent web: `cd server/cmd/deltament/web && npm ci && npm run build`.
+- RespeGram web: `cd server/cmd/respegram/web && npm ci && npm run build`.
 - CI must be green before review.
 - Maintainer: `@spivakkrytoi`.

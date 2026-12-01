@@ -62,20 +62,20 @@ services:
       - control
       - admin_host_access
 
-  deltament:
+  respegram:
     profiles: ["disabled"]
-    # The market talks to the DeltaGram Admin API over the compose network and
+    # The market talks to the RespeGram Admin API over the compose network and
     # needs its own published port because host mode is disabled here.
     network_mode: !reset null
     environment:
-      DELTAMENT_ADDR: 0.0.0.0:${DELTAMENT_PORT:-7000}
-      DELTAMENT_DATABASE_URL: postgres://${POSTGRES_USER:-telesrv}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-telesrv_main}?sslmode=disable
-      DELTAMENT_DEFAULT_SERVER_API_URL: http://server:${TELESRV_ADMIN_API_PORT:-2599}
+      RESPEGRAM_ADDR: 0.0.0.0:${RESPEGRAM_PORT:-7000}
+      RESPEGRAM_DATABASE_URL: postgres://${POSTGRES_USER:-telesrv}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-telesrv_main}?sslmode=disable
+      RESPEGRAM_DEFAULT_SERVER_API_URL: http://server:${TELESRV_ADMIN_API_PORT:-2599}
     ports:
-      - name: deltament-http
-        target: ${DELTAMENT_PORT:-7000}
-        published: "${DELTAMENT_PORT:-7000}"
-        host_ip: ${DELTAMENT_BIND_IP:-127.0.0.1}
+      - name: respegram-http
+        target: ${RESPEGRAM_PORT:-7000}
+        published: "${RESPEGRAM_PORT:-7000}"
+        host_ip: ${RESPEGRAM_BIND_IP:-127.0.0.1}
         protocol: tcp
     networks:
       - data

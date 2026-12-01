@@ -420,7 +420,7 @@ public class WalletActivity extends UniversalFragment implements NotificationCen
             // so the card opens in the RespeGram profile where it is managed.
             .add(R.drawable.wallet_card_info, "TON-карта RespeGram", () -> {
                 o.dismiss();
-                Browser.openUrl(getContext(), "https://dltagram.duckdns.org/profile");
+                Browser.openUrl(getContext(), "https://frag.respegram.ru/profile");
             })
             .addGap()
             .add(R.drawable.wallet_help, LocaleController.getString(R.string.WalletWhatIsWallet), () -> {

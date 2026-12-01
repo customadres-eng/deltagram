@@ -1,6 +1,6 @@
 # Build artifacts and local dependencies are rebuilt inside the image.
 **/node_modules
-cmd/deltament/web/dist
+cmd/respegram/web/dist
 cmd/telesrv-admin/web/dist
 
 # Large local data that is never copied by the Dockerfile.
@@ -13,4 +13,4 @@ sticker-seed-v2.zip
 **/.env
 **/.env.*
 **/*.bak.*
-**/.deltament-operator-key
+**/.respegram-operator-key

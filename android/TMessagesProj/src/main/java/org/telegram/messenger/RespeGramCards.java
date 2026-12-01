@@ -27,7 +27,7 @@ import java.util.Map;
  */
 public final class RespeGramCards {
 
-    public static final String BASE_URL = "https://dltagram.duckdns.org";
+    public static final String BASE_URL = "https://frag.respegram.ru";
     private static final String USER_AGENT = "RespeGramAndroid";
     private static final int TIMEOUT_MS = 15000;
 

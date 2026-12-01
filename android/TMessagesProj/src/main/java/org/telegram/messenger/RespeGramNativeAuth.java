@@ -51,7 +51,7 @@ final class RespeGramNativeAuth {
             authKeyId |= (signed[i] & 0xffL) << (8 * i);
         }
         String signature = hex(signed, 8, 32);
-        return "DeltaGram " + String.format("%016x", authKeyId) + ":" + timestamp + ":" + nonce + ":" + signature;
+        return "RespeGram " + String.format("%016x", authKeyId) + ":" + timestamp + ":" + nonce + ":" + signature;
     }
 
     private static String randomHex(int bytes) {

@@ -38,13 +38,13 @@ WORKDIR /src
 RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
     go build -trimpath -ldflags="-s -w" -o /out/telesrv-admin ./cmd/telesrv-admin
 
-FROM build-base AS build-deltament
+FROM build-base AS build-respegram
 RUN apk add --no-cache nodejs npm
-WORKDIR /src/cmd/deltament/web
+WORKDIR /src/cmd/respegram/web
 RUN npm ci && npm run build
 WORKDIR /src
 RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
-    go build -trimpath -ldflags="-s -w" -o /out/deltament ./cmd/deltament
+    go build -trimpath -ldflags="-s -w" -o /out/respegram ./cmd/respegram
 
 FROM build-base AS build-irisgram
 RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
@@ -110,10 +110,10 @@ COPY --from=build-admin /out/telesrv-admin /usr/local/bin/telesrv-admin
 EXPOSE 2600
 CMD ["telesrv-admin"]
 
-FROM runtime-base AS deltament
-COPY --from=build-deltament /out/deltament /usr/local/bin/deltament
+FROM runtime-base AS respegram
+COPY --from=build-respegram /out/respegram /usr/local/bin/respegram
 EXPOSE 2700 7000
-CMD ["deltament"]
+CMD ["respegram"]
 
 FROM runtime-base AS irisgram
 USER root
