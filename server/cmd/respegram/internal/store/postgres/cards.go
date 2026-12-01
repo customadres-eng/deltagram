@@ -15,7 +15,7 @@ func (db *DB) CardRegistry(ctx context.Context) ([]domain.CardPublic, error) {
 		SELECT u.id,
 		       COALESCE(NULLIF(TRIM(u.first_name || ' ' || u.last_name), ''), u.username, ''),
 		       COALESCE(u.username, ''),
-		       COALESCE(tb.balance_nanoton, 0),
+		       COALESCE(mu.balance, 0) * 10000000,
 		       COALESCE(sb.balance, 0),
 		       COALESCE(c.address, ''),
 		       COALESCE(p.color_id, -1),
@@ -27,12 +27,15 @@ func (db *DB) CardRegistry(ctx context.Context) ([]domain.CardPublic, error) {
 		       COALESCE(p.nft_scale, 0.231),
 		       COALESCE(p.nft_rotation, 0)
 		FROM users u
-		LEFT JOIN ton_balances tb ON tb.user_id = u.id
+		LEFT JOIN LATERAL (
+			SELECT balance FROM respegram_market_users
+			WHERE server_user_id = u.id ORDER BY id LIMIT 1
+		) mu ON TRUE
 		LEFT JOIN stars_balances sb ON sb.user_id = u.id
 		LEFT JOIN respegram_card_prefs p ON p.user_id = u.id
 		LEFT JOIN respegram_ton_cards c ON c.user_id = u.id
 		WHERE u.deleted_at IS NULL
-		  AND (COALESCE(tb.balance_nanoton, 0) > 0 OR COALESCE(sb.balance, 0) > 0 OR p.user_id IS NOT NULL)
+		  AND (COALESCE(mu.balance, 0) > 0 OR COALESCE(sb.balance, 0) > 0 OR p.user_id IS NOT NULL)
 		ORDER BY u.id`)
 	if err != nil {
 		return nil, wrap(err)

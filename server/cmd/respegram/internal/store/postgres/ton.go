@@ -38,14 +38,25 @@ func ValidTONAddress(addr string) bool {
 	return err == nil
 }
 
+// GRAM and TON are the same currency. The marketplace balance
+// (respegram_market_users.balance) is stored in cents, where one cent is 1/100
+// GRAM; a whole GRAM is one whole TON, so a cent is 1e7 nanotons. Every TON
+// card operation below reads and writes that single ledger.
+const nanotonPerCent = domain.NanotonPerGram / 100
+
+func nanotonToCents(nanoton int64) int64 {
+	if nanoton <= 0 {
+		return 0
+	}
+	return (nanoton + nanotonPerCent/2) / nanotonPerCent
+}
+
+func centsToNanoton(cents int64) int64 {
+	return cents * nanotonPerCent
+}
+
 func (db *DB) ensureBalanceRow(ctx context.Context, userID int64) error {
 	if _, err := db.q.Exec(ctx, `INSERT INTO respegram_balances (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING`, userID); err != nil {
-		return wrap(err)
-	}
-	// The client renders the TON earnings card from payments.getStarsStatus,
-	// which reads ton_balances. RespeGram credits that same ledger, so a reward
-	// credited here is visible in the native wallet immediately.
-	if _, err := db.q.Exec(ctx, `INSERT INTO ton_balances (user_id, balance_nanoton, granted) VALUES ($1, 0, false) ON CONFLICT (user_id) DO NOTHING`, userID); err != nil {
 		return wrap(err)
 	}
 	return nil
@@ -91,21 +102,22 @@ func (db *DB) SetTONAddress(ctx context.Context, userID int64, address string) e
 	return wrap(err)
 }
 
-// TONBalances reads the blue card's balance, the sum of pending payouts and the
-// gold card's star balance.
+// TONBalances reads the single GRAM/TON balance (as nanotons), the sum of
+// pending payouts and the gold card's star balance.
 func (db *DB) TONBalances(ctx context.Context, userID int64) (balance, pending, stars int64, err error) {
 	if err := db.ensureBalanceRow(ctx, userID); err != nil {
 		return 0, 0, 0, err
 	}
+	var cents int64
 	if err := db.q.QueryRow(ctx, `
-		SELECT tb.balance_nanoton, COALESCE(sb.balance, 0)
-		FROM respegram_balances db
-		LEFT JOIN ton_balances tb ON tb.user_id = db.user_id
-		LEFT JOIN stars_balances sb ON sb.user_id = db.user_id
-		WHERE db.user_id = $1`, userID).
-		Scan(&balance, &stars); err != nil {
+		SELECT COALESCE((SELECT balance FROM respegram_market_users
+		                 WHERE server_user_id = $1 ORDER BY id LIMIT 1), 0),
+		       COALESCE((SELECT balance FROM stars_balances
+		                 WHERE user_id = $1), 0)`, userID).
+		Scan(&cents, &stars); err != nil {
 		return 0, 0, 0, wrap(err)
 	}
+	balance = centsToNanoton(cents)
 	if err := db.q.QueryRow(ctx, `
 		SELECT COALESCE(SUM(amount_nanoton), 0) FROM respegram_ton_payouts
 		WHERE user_id = $1 AND status = 'pending'`, userID).Scan(&pending); err != nil {
@@ -121,40 +133,58 @@ func (db *DB) logTON(ctx context.Context, userID, amount int64, kind, title stri
 	return wrap(err)
 }
 
-// CreditTON adds nanotons to the card and records the ledger line.
+// CreditTON adds nanotons to the single GRAM/TON balance and records the ledger
+// line. The market balance keeps two decimals of GRAM, so the value is rounded
+// to cents and the ledger reflects exactly what was credited.
 func (db *DB) CreditTON(ctx context.Context, userID int64, amount int64, kind, title string) error {
 	if amount <= 0 {
 		return fmt.Errorf("%w: amount must be positive", domain.ErrInvalid)
 	}
-	if err := db.ensureBalanceRow(ctx, userID); err != nil {
-		return err
-	}
-	if _, err := db.q.Exec(ctx, `UPDATE ton_balances SET balance_nanoton = balance_nanoton + $2, updated_at = now() WHERE user_id = $1`, userID, amount); err != nil {
-		return wrap(err)
-	}
-	return db.logTON(ctx, userID, amount, kind, title)
-}
-
-// DebitTON reserves nanotons on the card. The CHECK on the balance plus the
-// explicit predicate turn an overspend into ErrNoFunds instead of negative
-// money.
-func (db *DB) DebitTON(ctx context.Context, userID int64, amount int64, kind, title string) error {
-	if amount <= 0 {
-		return fmt.Errorf("%w: amount must be positive", domain.ErrInvalid)
+	cents := nanotonToCents(amount)
+	if cents <= 0 {
+		return nil
 	}
 	if err := db.ensureBalanceRow(ctx, userID); err != nil {
 		return err
 	}
 	tag, err := db.q.Exec(ctx, `
-		UPDATE ton_balances SET balance_nanoton = balance_nanoton - $2, updated_at = now()
-		WHERE user_id = $1 AND balance_nanoton >= $2`, userID, amount)
+		UPDATE respegram_market_users SET balance = balance + $2
+		WHERE id = (SELECT id FROM respegram_market_users
+		            WHERE server_user_id = $1 ORDER BY id LIMIT 1)`, userID, cents)
+	if err != nil {
+		return wrap(err)
+	}
+	if tag.RowsAffected() == 0 {
+		return domain.ErrNotFound
+	}
+	return db.logTON(ctx, userID, centsToNanoton(cents), kind, title)
+}
+
+// DebitTON spends nanotons from the single GRAM/TON balance. The explicit
+// predicate turns an overspend into ErrNoFunds instead of negative money.
+func (db *DB) DebitTON(ctx context.Context, userID int64, amount int64, kind, title string) error {
+	if amount <= 0 {
+		return fmt.Errorf("%w: amount must be positive", domain.ErrInvalid)
+	}
+	cents := nanotonToCents(amount)
+	if cents <= 0 {
+		return fmt.Errorf("%w: amount is below 0.01 GRAM", domain.ErrInvalid)
+	}
+	if err := db.ensureBalanceRow(ctx, userID); err != nil {
+		return err
+	}
+	tag, err := db.q.Exec(ctx, `
+		UPDATE respegram_market_users SET balance = balance - $2
+		WHERE id = (SELECT id FROM respegram_market_users
+		            WHERE server_user_id = $1 ORDER BY id LIMIT 1)
+		  AND balance >= $2`, userID, cents)
 	if err != nil {
 		return wrap(err)
 	}
 	if tag.RowsAffected() == 0 {
 		return domain.ErrNoFunds
 	}
-	return db.logTON(ctx, userID, -amount, kind, title)
+	return db.logTON(ctx, userID, -centsToNanoton(cents), kind, title)
 }
 
 // CreditStars adds earned stars to the gold card.
@@ -218,6 +248,10 @@ func (db *DB) CreateTONPayout(ctx context.Context, userID int64, address string,
 	if amount <= 0 {
 		return p, fmt.Errorf("%w: amount must be positive", domain.ErrInvalid)
 	}
+	cents := nanotonToCents(amount)
+	if cents <= 0 {
+		return p, fmt.Errorf("%w: amount is below 0.01 GRAM", domain.ErrInvalid)
+	}
 	if err := db.ensureBalanceRow(ctx, userID); err != nil {
 		return p, err
 	}
@@ -227,8 +261,10 @@ func (db *DB) CreateTONPayout(ctx context.Context, userID int64, address string,
 	}
 	defer tx.Rollback(ctx)
 	tag, err := tx.Exec(ctx, `
-		UPDATE ton_balances SET balance_nanoton = balance_nanoton - $2, updated_at = now()
-		WHERE user_id = $1 AND balance_nanoton >= $2`, userID, amount)
+		UPDATE respegram_market_users SET balance = balance - $2
+		WHERE id = (SELECT id FROM respegram_market_users
+		            WHERE server_user_id = $1 ORDER BY id LIMIT 1)
+		  AND balance >= $2`, userID, cents)
 	if err != nil {
 		return p, wrap(err)
 	}
@@ -237,7 +273,7 @@ func (db *DB) CreateTONPayout(ctx context.Context, userID int64, address string,
 	}
 	if _, err := tx.Exec(ctx, `
 		INSERT INTO respegram_balance_transactions (user_id, currency, amount, reason, asset)
-		VALUES ($1, 'TON', $2, 'payout', $3)`, userID, -amount, "Отправка TON"); err != nil {
+		VALUES ($1, 'TON', $2, 'payout', $3)`, userID, -centsToNanoton(cents), "Отправка GRAM (TON)"); err != nil {
 		return p, wrap(err)
 	}
 	row := tx.QueryRow(ctx, `
@@ -385,14 +421,16 @@ func (db *DB) SetTONOrderStatus(ctx context.Context, id int64, status string) (d
 	}
 	if status == "paid" && current != "paid" {
 		nanoton := out.TON * domain.NanotonPerTON
+		cents := nanotonToCents(nanoton)
 		if _, err := tx.Exec(ctx, `
-			UPDATE ton_balances SET balance_nanoton = balance_nanoton + $2, updated_at = now()
-			WHERE user_id = $1`, out.UserID, nanoton); err != nil {
+			UPDATE respegram_market_users SET balance = balance + $2
+			WHERE id = (SELECT id FROM respegram_market_users
+			            WHERE server_user_id = $1 ORDER BY id LIMIT 1)`, out.UserID, cents); err != nil {
 			return out, wrap(err)
 		}
 		if _, err := tx.Exec(ctx, `
 			INSERT INTO respegram_balance_transactions (user_id, currency, amount, reason, asset)
-			VALUES ($1, 'TON', $2, 'topup', $3)`, out.UserID, nanoton, "Покупка TON"); err != nil {
+			VALUES ($1, 'TON', $2, 'topup', $3)`, out.UserID, centsToNanoton(cents), "Покупка GRAM (TON)"); err != nil {
 			return out, wrap(err)
 		}
 	}

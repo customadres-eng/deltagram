@@ -512,7 +512,7 @@ const HISTORY_ICON = { win: TrophyIcon, buy: PackageIcon, sell: ArrowDownLeftIco
 const TOPUP = [100, 500, 1000, 5000]
 
 export function ProfilePage() {
-  const { user, server, balance, ton, tonPending, stars, inventory, history, sessions, currentSessionId, kickSession, kickOtherSessions, logout, toast } = useStore()
+  const { user, server, balance, tonPending, stars, inventory, history, sessions, currentSessionId, kickSession, kickOtherSessions, logout, toast } = useStore()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const [topup, setTopup] = useState(false)
@@ -584,20 +584,20 @@ export function ProfilePage() {
         <div className="card rounded-[16px] p-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-xs uppercase tracking-wide text-muted">Карты в профиле RespeGram</p>
-              <p className="mt-1 text-[26px] font-bold tabular">{fmt(ton)} <span className="text-sm text-muted">TON</span></p>
-              <p className="text-[15px] tabular text-muted">{fmt(stars)} <span className="text-xs">⭐</span>{tonPending > 0 ? ` · в отправке ${fmt(tonPending)} TON` : ''}</p>
+              <p className="text-xs uppercase tracking-wide text-muted">Единый баланс RespeGram</p>
+              <p className="mt-1 text-[26px] font-bold tabular">{fmt(balance)} <span className="text-sm text-muted">GRAM</span></p>
+              <p className="text-[15px] tabular text-muted">{fmt(stars)} <span className="text-xs">⭐</span>{tonPending > 0 ? ` · в отправке ${fmt(tonPending)} GRAM` : ''}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button onClick={() => setSendTON(true)}>
-                <ArrowUpRightIcon className="size-4" /> Вывести TON
+                <ArrowUpRightIcon className="size-4" /> Вывести GRAM → TON
               </Button>
               <Button variant="glass" onClick={() => setWithdraw(true)} disabled={rate <= 0}>
                 <ArrowUpRightIcon className="size-4" /> Вывести звёзды
               </Button>
             </div>
           </div>
-          <p className="mt-3 text-xs text-subtle">Карточки и их оформление живут в клиенте RespeGram: профиль → карты. Здесь только вывод и пополнение.</p>
+          <p className="mt-3 text-xs text-subtle">GRAM и TON — одна валюта и один баланс. Пополнение, покупки и вывод тратят эти же деньги.</p>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Button onClick={() => setTopup(true)}>
@@ -609,9 +609,6 @@ export function ProfilePage() {
           <Button variant="glass" onClick={() => navigate('/inventory')}>
             <PackageIcon className="size-4" /> Инвентарь
           </Button>
-          <span className="ml-auto text-[12px] text-subtle tabular">
-            Баланс маркета: <Gram value={balance} size="size-3" className="text-muted" />
-          </span>
         </div>
       </Stagger>
 
@@ -719,7 +716,7 @@ export function ProfilePage() {
       <TopUpSheet open={topup} onClose={() => setTopup(false)} stars={stars} />
       <WithdrawSheet open={withdraw} onClose={() => setWithdraw(false)} rate={rate} balance={balance} stars={stars} />
       <ProfileEditSheet open={editProfile} onClose={() => setEditProfile(false)} />
-      <TONSendSheet open={sendTON} onClose={() => setSendTON(false)} ton={ton} />
+      <TONSendSheet open={sendTON} onClose={() => setSendTON(false)} ton={balance} />
       <TONBuySheet open={buyTON} onClose={() => setBuyTON(false)} />
       <TONHistorySheet open={tonLog} onClose={() => setTonLog(false)} />
     </div>
@@ -1082,7 +1079,7 @@ function TONSendSheet({ open, onClose, ton }: { open: boolean; onClose: () => vo
     const res = await requestTONPayout(amount, note)
     setLoading(false)
     if (!res) return
-    toast('Заявка на вывод TON создана', 'success')
+    toast('Заявка на вывод GRAM (TON) создана', 'success')
     onClose()
   }
 
@@ -1093,8 +1090,8 @@ function TONSendSheet({ open, onClose, ton }: { open: boolean; onClose: () => vo
           <span className="mx-auto grid size-16 place-items-center rounded-full bg-[#0098EA]/15">
             <GramIcon className="size-9" />
           </span>
-          <h3 className="mt-4 text-[22px] font-bold">Вывод TON</h3>
-          <p className="mt-1 text-sm text-muted">Заявка уйдёт владельцу. Он напишет вам в Telegram, уточнит кошелёк и отправит TON.</p>
+          <h3 className="mt-4 text-[22px] font-bold">Вывод GRAM (TON)</h3>
+          <p className="mt-1 text-sm text-muted">GRAM и TON — одна валюта. Заявка уйдёт владельцу: он напишет вам в Telegram, уточнит кошелёк и отправит TON.</p>
         </div>
         <label className="mt-5 block">
           <span className="mb-1.5 block text-[12px] font-semibold text-muted">Сумма</span>
@@ -1107,10 +1104,10 @@ function TONSendSheet({ open, onClose, ton }: { open: boolean; onClose: () => vo
               onChange={(e) => setAmount(Math.max(0, Number(e.target.value)))}
               className="min-w-0 flex-1 bg-transparent text-[22px] font-bold outline-none"
             />
-            <span className="text-sm font-bold text-muted">TON</span>
+            <span className="text-sm font-bold text-muted">GRAM</span>
           </div>
         </label>
-        <p className="mt-1 text-xs text-subtle tabular">Доступно: {fmt(ton)} TON</p>
+        <p className="mt-1 text-xs text-subtle tabular">Доступно: {fmt(ton)} GRAM</p>
         <label className="mt-4 block">
           <span className="mb-1.5 block text-[12px] font-semibold text-muted">Адрес TON или .ton</span>
           <input
@@ -1133,7 +1130,7 @@ function TONSendSheet({ open, onClose, ton }: { open: boolean; onClose: () => vo
           Адрес сохраняется на карте RespeGram и виден владельцу. Можно указать UQ/EQ-адрес или свой .ton домен — владелец отправит TON туда.
         </div>
         <Button size="lg" className="mt-5 w-full" onClick={submit} disabled={loading || tooMuch || amount <= 0}>
-          {loading ? 'Создаём заявку…' : tooMuch ? 'Недостаточно TON' : `Вывести ${fmt(amount)} TON`}
+          {loading ? 'Создаём заявку…' : tooMuch ? 'Недостаточно GRAM' : `Вывести ${fmt(amount)} GRAM`}
         </Button>
       </div>
     </Modal>
@@ -1195,8 +1192,8 @@ function TONHistorySheet({ open, onClose }: { open: boolean; onClose: () => void
   return (
     <Modal open={open} onClose={onClose}>
       <div className="px-6 pt-10 pb-6">
-        <h3 className="text-center text-[22px] font-bold">История TON</h3>
-        <p className="mt-1 text-center text-sm text-muted">Начисления, выводы и отправки с карты</p>
+        <h3 className="text-center text-[22px] font-bold">История GRAM</h3>
+        <p className="mt-1 text-center text-sm text-muted">Начисления, выводы и отправки с единого баланса</p>
         <div className="mt-5 divide-y divide-white/5">
           {loading ? (
             <p className="py-10 text-center text-sm text-muted">Загружаем…</p>
@@ -1213,7 +1210,7 @@ function TONHistorySheet({ open, onClose }: { open: boolean; onClose: () => void
                   <p className="text-[11px] text-subtle">{fmtAgo(e.created)}</p>
                 </div>
                 <span className={clsx('shrink-0 text-[13px] font-semibold tabular', e.amount > 0 ? 'text-success' : 'text-fg')}>
-                  {e.amount > 0 ? '+' : '−'}{fmt(Math.abs(e.amount))} TON
+                  {e.amount > 0 ? '+' : '−'}{fmt(Math.abs(e.amount))} GRAM
                 </span>
               </div>
             ))

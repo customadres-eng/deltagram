@@ -258,28 +258,14 @@ func (w *Wallet) TONHistory(ctx context.Context, u domain.User) ([]domain.TONEnt
 	return w.db.TONLedger(ctx, u.ServerUserID, 50)
 }
 
-// WithdrawTON is the new payout rail: earned GRAM is moved onto the TON card
-// instead of being converted into stars. One GRAM is one TON, in nanotons.
+// WithdrawTON used to move earned GRAM onto a separate TON card. GRAM and TON
+// are the same balance now, so there is nothing to move: the call only reports
+// the nanotons that the amount represents.
 func (w *Wallet) WithdrawTON(ctx context.Context, u domain.User, amount domain.Cents) (int64, error) {
 	if amount < 1 {
 		return 0, fmt.Errorf("%w: amount must be positive", domain.ErrInvalid)
 	}
-	// Cents are 1/100 GRAM, so one cent is 1e7 nanotons.
-	nanoton := int64(amount) * (domain.NanotonPerTON / 100)
-	whole := float64(nanoton) / float64(domain.NanotonPerTON)
-	title := fmt.Sprintf("Вывод в TON · %s TON", trimTON(whole))
-	if err := w.db.InTx(ctx, func(tx store.Tx) error {
-		return tx.Debit(ctx, u.ID, amount, domain.HistoryWithdraw, title)
-	}); err != nil {
-		return 0, err
-	}
-	if err := w.db.CreditTON(ctx, u.ServerUserID, nanoton, "withdraw", "Начисление на TON-карту"); err != nil {
-		if rerr := w.db.Credit(ctx, u.ID, amount, domain.HistoryRefund, "Возврат вывода"); rerr != nil {
-			w.log.Error("ton withdraw refund failed", "user", u.ID, "amount", amount, "err", rerr)
-		}
-		return 0, err
-	}
-	return nanoton, nil
+	return int64(amount) * (domain.NanotonPerGram / 100), nil
 }
 
 // RequestTONPayout queues a send from the card. The amount leaves the balance
@@ -319,18 +305,6 @@ func (w *Wallet) GrantTON(ctx context.Context, mainUserID int64, amountNanoton i
 		return domain.TONCard{}, err
 	}
 	return domain.TONCard{Address: addr, Balance: balance, Pending: pending, Stars: stars}, nil
-}
-
-// trimTON keeps at most two decimals in log titles without a float tail.
-func trimTON(v float64) string {
-	s := strconv.FormatFloat(v, 'f', 2, 64)
-	for len(s) > 0 && s[len(s)-1] == '0' {
-		s = s[:len(s)-1]
-	}
-	if len(s) > 0 && s[len(s)-1] == '.' {
-		s = s[:len(s)-1]
-	}
-	return s
 }
 
 // TONPayouts lists the owner's send queue.

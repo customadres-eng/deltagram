@@ -150,9 +150,9 @@ func (a *API) me(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// The TON card is the payout destination for rewards and lives next to the
-	// stars card on the Money screen. A failed read must not break the whole
-	// profile: the card simply renders with zeros.
+	// GRAM and TON are one balance now, so the profile always reports exactly
+	// the same number for both. The card only adds the star balance and the
+	// sum of queued payouts. A failed read must not break the whole profile.
 	card, cardErr := a.Wallet.TONCard(ctx, u)
 	if cardErr != nil {
 		a.Log.Warn("ton card unavailable", "user", u.ID, "err", cardErr)
@@ -174,7 +174,7 @@ func (a *API) me(w http.ResponseWriter, r *http.Request) {
 	}{
 		User:             toUser(u),
 		Balance:          u.Balance.Float(),
-		Ton:              tonToFloat(card.Balance),
+		Ton:              u.Balance.Float(),
 		TonPending:       tonToFloat(card.Pending),
 		Stars:            card.Stars,
 		Inventory:        []itemView{},
