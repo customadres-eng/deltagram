@@ -62,6 +62,69 @@ func (db *DB) ensureBalanceRow(ctx context.Context, userID int64) error {
 	return nil
 }
 
+// ensureMarketUser returns the single GRAM balance row for a messenger account,
+// creating it on first use. Native clients never go through the website login,
+// so their account may still live only in ton_balances; the leftover TON is
+// folded into the market balance here before it is read or spent. The merge is
+// idempotent because the TON row is zeroed in the same transaction.
+func (db *DB) ensureMarketUser(ctx context.Context, serverUserID int64) (int64, error) {
+	var id int64
+	err := db.q.QueryRow(ctx, `
+		SELECT id FROM respegram_market_users
+		WHERE server_user_id = $1 ORDER BY id LIMIT 1`, serverUserID).Scan(&id)
+	if errors.Is(wrap(err), domain.ErrNotFound) {
+		if _, err := db.q.Exec(ctx, `
+			INSERT INTO respegram_market_users (server_id, server_user_id, phone, name, username)
+			SELECT (SELECT id FROM respegram_market_servers ORDER BY id LIMIT 1),
+			       u.id,
+			       COALESCE(u.phone, ''),
+			       COALESCE(NULLIF(TRIM(COALESCE(u.first_name, '') || ' ' || COALESCE(u.last_name, '')), ''), COALESCE(u.username, '')),
+			       COALESCE(u.username, '')
+			FROM users u
+			WHERE u.id = $1
+			ON CONFLICT (server_id, server_user_id) DO NOTHING`, serverUserID); err != nil {
+			return 0, wrap(err)
+		}
+		if err := db.q.QueryRow(ctx, `
+			SELECT id FROM respegram_market_users
+			WHERE server_user_id = $1 ORDER BY id LIMIT 1`, serverUserID).Scan(&id); err != nil {
+			return 0, wrap(err)
+		}
+	} else if err != nil {
+		return 0, wrap(err)
+	}
+
+	var cents int64
+	err = db.q.QueryRow(ctx, `
+		SELECT (balance_nanoton + 5000000) / 10000000
+		FROM ton_balances
+		WHERE user_id = $1 AND balance_nanoton >= 5000000`, serverUserID).Scan(&cents)
+	if errors.Is(wrap(err), domain.ErrNotFound) {
+		return id, nil
+	}
+	if err != nil {
+		return 0, wrap(err)
+	}
+	if cents <= 0 {
+		return id, nil
+	}
+	if _, err := db.q.Exec(ctx, `
+		UPDATE ton_balances SET balance_nanoton = 0, updated_at = now()
+		WHERE user_id = $1`, serverUserID); err != nil {
+		return 0, wrap(err)
+	}
+	if _, err := db.q.Exec(ctx, `
+		UPDATE respegram_market_users SET balance = balance + $2 WHERE id = $1`, id, cents); err != nil {
+		return 0, wrap(err)
+	}
+	if _, err := db.q.Exec(ctx, `
+		INSERT INTO respegram_market_history (user_id, kind, title, amount)
+		VALUES ($1, 'topup', 'Перенос TON в GRAM', $2)`, id, cents); err != nil {
+		return 0, wrap(err)
+	}
+	return id, nil
+}
+
 // EnsureTONCard returns the account's card address, creating it on first use
 // and making sure the balance row exists.
 func (db *DB) EnsureTONCard(ctx context.Context, userID int64) (string, error) {
@@ -108,6 +171,9 @@ func (db *DB) TONBalances(ctx context.Context, userID int64) (balance, pending, 
 	if err := db.ensureBalanceRow(ctx, userID); err != nil {
 		return 0, 0, 0, err
 	}
+	if _, err := db.ensureMarketUser(ctx, userID); err != nil {
+		return 0, 0, 0, err
+	}
 	var cents int64
 	if err := db.q.QueryRow(ctx, `
 		SELECT COALESCE((SELECT balance FROM respegram_market_users
@@ -147,6 +213,9 @@ func (db *DB) CreditTON(ctx context.Context, userID int64, amount int64, kind, t
 	if err := db.ensureBalanceRow(ctx, userID); err != nil {
 		return err
 	}
+	if _, err := db.ensureMarketUser(ctx, userID); err != nil {
+		return err
+	}
 	tag, err := db.q.Exec(ctx, `
 		UPDATE respegram_market_users SET balance = balance + $2
 		WHERE id = (SELECT id FROM respegram_market_users
@@ -171,6 +240,9 @@ func (db *DB) DebitTON(ctx context.Context, userID int64, amount int64, kind, ti
 		return fmt.Errorf("%w: amount is below 0.01 GRAM", domain.ErrInvalid)
 	}
 	if err := db.ensureBalanceRow(ctx, userID); err != nil {
+		return err
+	}
+	if _, err := db.ensureMarketUser(ctx, userID); err != nil {
 		return err
 	}
 	tag, err := db.q.Exec(ctx, `
@@ -260,6 +332,12 @@ func (db *DB) CreateTONPayout(ctx context.Context, userID int64, address string,
 		return p, err
 	}
 	defer tx.Rollback(ctx)
+	// Fold any legacy TON into the single balance inside the same transaction,
+	// so a native-only account can spend it on its very first payout.
+	txDB := &DB{pool: db.pool, q: tx, cipher: db.cipher}
+	if _, err := txDB.ensureMarketUser(ctx, userID); err != nil {
+		return p, err
+	}
 	tag, err := tx.Exec(ctx, `
 		UPDATE respegram_market_users SET balance = balance - $2
 		WHERE id = (SELECT id FROM respegram_market_users
