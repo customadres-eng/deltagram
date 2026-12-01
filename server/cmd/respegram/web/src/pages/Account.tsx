@@ -716,8 +716,8 @@ export function ProfilePage() {
         </Button>
       </Stagger>
 
-      <TopUpSheet open={topup} onClose={() => setTopup(false)} />
-      <WithdrawSheet open={withdraw} onClose={() => setWithdraw(false)} rate={rate} balance={balance} />
+      <TopUpSheet open={topup} onClose={() => setTopup(false)} stars={stars} />
+      <WithdrawSheet open={withdraw} onClose={() => setWithdraw(false)} rate={rate} balance={balance} stars={stars} />
       <ProfileEditSheet open={editProfile} onClose={() => setEditProfile(false)} />
       <TONSendSheet open={sendTON} onClose={() => setSendTON(false)} ton={ton} />
       <TONBuySheet open={buyTON} onClose={() => setBuyTON(false)} />
@@ -846,12 +846,20 @@ function ProfileEditSheet({ open, onClose }: { open: boolean; onClose: () => voi
   )
 }
 
-function WithdrawSheet({ open, onClose, rate, balance }: { open: boolean; onClose: () => void; rate: number; balance: number }) {
+function WithdrawSheet({ open, onClose, rate, balance, stars }: { open: boolean; onClose: () => void; rate: number; balance: number; stars: number }) {
   const { withdrawStars, toast } = useStore()
   const [amount, setAmount] = useState(1)
+  const [step, setStep] = useState<'amount' | 'confirm'>('amount')
   const [loading, setLoading] = useState(false)
-  const stars = Math.round(amount * rate)
+  const starsOut = Math.round(amount * rate)
   const tooMuch = amount > balance
+
+  useEffect(() => {
+    if (open) {
+      setStep('amount')
+      setLoading(false)
+    }
+  }, [open])
 
   const submit = async () => {
     setLoading(true)
@@ -862,6 +870,42 @@ function WithdrawSheet({ open, onClose, rate, balance }: { open: boolean; onClos
     onClose()
   }
 
+  if (step === 'confirm') {
+    return (
+      <Modal open={open} onClose={onClose}>
+        <div className="px-6 pt-10 pb-6 text-center">
+          <span className="mx-auto grid size-16 place-items-center rounded-full bg-accent/15 text-accent">
+            <ArrowUpRightIcon className="size-8" />
+          </span>
+          <h3 className="mt-4 text-[22px] font-bold">Подтверждение</h3>
+          <p className="mt-3 text-[15px] font-semibold">
+            Списать {fmt(amount)} GRAM с баланса фрагмента и выдать {fmt(starsOut)} ⭐ в RespeGram?
+          </p>
+          <div className="mt-4 space-y-1.5 rounded-[12px] bg-white/5 p-4 text-sm ring-1 ring-white/10">
+            <div className="flex items-center justify-between">
+              <span className="text-muted">Спишем</span>
+              <span className="font-semibold tabular">{fmt(amount)} GRAM</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-muted">Зачислим звёзд</span>
+              <span className="font-semibold tabular">{fmt(starsOut)} ⭐</span>
+            </div>
+            <div className="flex items-center justify-between text-xs text-subtle">
+              <span>Останется GRAM</span>
+              <span className="tabular">{fmt(Math.max(0, balance - amount))}</span>
+            </div>
+          </div>
+          <Button size="lg" className="mt-6 w-full" onClick={submit} disabled={loading || tooMuch}>
+            {loading ? 'Обработка…' : 'Да, вывести звёзды'}
+          </Button>
+          <Button variant="ghost" className="mt-2 w-full" onClick={() => setStep('amount')} disabled={loading}>
+            Отмена
+          </Button>
+        </div>
+      </Modal>
+    )
+  }
+
   return (
     <Modal open={open} onClose={onClose}>
       <div className="px-6 pt-10 pb-6 text-center">
@@ -870,7 +914,7 @@ function WithdrawSheet({ open, onClose, rate, balance }: { open: boolean; onClos
         </span>
         <h3 className="mt-4 text-[22px] font-bold">Вывести в звёзды</h3>
         <p className="mt-1 text-sm text-muted">
-          {rate > 0 ? `1 GRAM = ${fmt(rate)} ⭐ · спишем с баланса маркета` : 'Вывод на этом сервере выключен'}
+          {rate > 0 ? `1 GRAM = ${fmt(rate)} ⭐ · спишем с баланса фрагмента` : 'Вывод на этом сервере выключен'}
         </p>
         <div className="mt-6 flex items-center justify-center gap-3">
           <input
@@ -879,31 +923,42 @@ function WithdrawSheet({ open, onClose, rate, balance }: { open: boolean; onClos
             max={Math.max(1, balance)}
             step={1}
             value={amount}
-            onChange={(e) => setAmount(Math.max(1, Number(e.target.value)))}
+            onChange={(e) => setAmount(Math.max(1, Math.floor(Number(e.target.value) || 0)))}
             className="w-36 rounded-2xl bg-white/5 px-4 py-3 text-center text-[22px] font-bold outline-none ring-1 ring-white/10 focus:ring-accent"
           />
           <span className="text-sm font-semibold text-muted">GRAM</span>
         </div>
         <p className="mt-2 text-sm text-subtle">
-          Получите <span className="font-semibold text-fg">{fmt(stars)} ⭐</span>
+          Получите <span className="font-semibold text-fg">{fmt(starsOut)} ⭐</span>
         </p>
-        <p className="mt-1 text-xs text-subtle">
-          Доступно: {fmt(balance)} GRAM
-        </p>
-        <Button size="lg" className="mt-6 w-full" onClick={submit} disabled={loading || rate <= 0 || tooMuch || amount < 1}>
-          {loading ? 'Обработка…' : tooMuch ? 'Недостаточно GRAM' : `Вывести ${fmt(stars)} ⭐`}
+        <div className="mt-1 space-y-1 text-xs text-subtle">
+          <p>Доступно: {fmt(balance)} GRAM</p>
+          <p>Звёзд на аккаунте RespeGram: <span className="tabular">{fmt(stars)} ⭐</span></p>
+        </div>
+        <Button size="lg" className="mt-6 w-full" onClick={() => setStep('confirm')} disabled={loading || rate <= 0 || tooMuch || amount < 1}>
+          {tooMuch ? 'Недостаточно GRAM' : `Вывести ${fmt(starsOut)} ⭐`}
         </Button>
       </div>
     </Modal>
   )
 }
 
-function TopUpSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+function TopUpSheet({ open, onClose, stars }: { open: boolean; onClose: () => void; stars: number }) {
   const { topUp, toast, server } = useStore()
   const { data: servers } = useServers()
   const [amount, setAmount] = useState(500)
+  const [step, setStep] = useState<'amount' | 'confirm'>('amount')
   const [loading, setLoading] = useState(false)
   const rate = servers?.find((s) => s.slug === server)?.starsPerGram ?? 0
+  const cost = Math.ceil(amount * rate)
+  const enough = stars >= cost
+
+  useEffect(() => {
+    if (open) {
+      setStep('amount')
+      setLoading(false)
+    }
+  }, [open])
 
   const submit = async () => {
     setLoading(true)
@@ -914,15 +969,49 @@ function TopUpSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
     onClose()
   }
 
+  if (step === 'confirm') {
+    return (
+      <Modal open={open} onClose={onClose}>
+        <div className="px-6 pt-10 pb-6 text-center">
+          <span className="mx-auto grid size-16 place-items-center rounded-full bg-accent/15 text-accent">
+            <GramIcon className="size-9" />
+          </span>
+          <h3 className="mt-4 text-[22px] font-bold">Подтверждение</h3>
+          <p className="mt-3 text-[15px] font-semibold">Списывать звёзды с баланса RespeGram и дать грамы?</p>
+          <div className="mt-4 space-y-1.5 rounded-[12px] bg-white/5 p-4 text-sm ring-1 ring-white/10">
+            <div className="flex items-center justify-between">
+              <span className="text-muted">Спишем звёзд</span>
+              <span className="font-semibold tabular">{fmt(cost)} ⭐</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-muted">Получите</span>
+              <span className="font-semibold tabular">{fmt(amount)} GRAM</span>
+            </div>
+            <div className="flex items-center justify-between text-xs text-subtle">
+              <span>Останется звёзд</span>
+              <span className="tabular">{fmt(Math.max(0, stars - cost))} ⭐</span>
+            </div>
+          </div>
+          <Button size="lg" className="mt-6 w-full" onClick={submit} disabled={loading || !enough}>
+            {loading ? 'Обработка…' : 'Да, списать звёзды'}
+          </Button>
+          <Button variant="ghost" className="mt-2 w-full" onClick={() => setStep('amount')} disabled={loading}>
+            Отмена
+          </Button>
+        </div>
+      </Modal>
+    )
+  }
+
   return (
     <Modal open={open} onClose={onClose}>
       <div className="px-6 pt-10 pb-6 text-center">
         <motion.div initial={{ scale: 0.5, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', bounce: 0.5, duration: 0.7 }} className="mx-auto w-fit">
           <GramIcon className="size-16 drop-shadow-[0_10px_30px_rgba(62,164,255,0.6)]" />
         </motion.div>
-        <h3 className="mt-4 text-[22px] font-bold">Пополнить баланс</h3>
+        <h3 className="mt-4 text-[22px] font-bold">Пополнить GRAM</h3>
         <p className="mt-1 text-sm text-muted">
-          {rate > 0 ? `Спишем звёзды с вашего аккаунта в приватке · ${fmt(Math.ceil(amount * rate))} ⭐` : 'На этом сервере пополнение выключено'}
+          {rate > 0 ? `1 GRAM = ${fmt(rate)} ⭐ · спишем звёзды с баланса RespeGram` : 'На этом сервере пополнение выключено'}
         </p>
         <div className="mt-6 grid grid-cols-2 gap-2">
           {TOPUP.map((v) => (
@@ -936,8 +1025,29 @@ function TopUpSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
             </button>
           ))}
         </div>
-        <Button size="lg" className="mt-6 w-full" onClick={submit} disabled={loading || rate <= 0}>
-          {loading ? 'Обработка…' : `Пополнить на ${fmt(amount)} GRAM`}
+        <label className="mt-3 flex items-center gap-2 rounded-[12px] bg-white/5 px-4 py-3 text-left ring-1 ring-white/10 focus-within:ring-accent">
+          <span className="text-xs font-semibold text-muted">Своё количество</span>
+          <input
+            type="number"
+            min={1}
+            step={1}
+            value={amount}
+            onChange={(e) => setAmount(Math.max(1, Math.floor(Number(e.target.value) || 0)))}
+            className="min-w-0 flex-1 bg-transparent text-right text-[22px] font-bold tabular outline-none"
+          />
+          <span className="text-sm font-semibold text-muted">GRAM</span>
+        </label>
+        <div className="mt-3 space-y-1 text-sm">
+          <p className="text-subtle">
+            Стоимость: <span className="font-semibold text-fg">{fmt(cost)} ⭐</span>
+          </p>
+          <p className="text-xs text-subtle">
+            Доступно звёзд: <span className="tabular">{fmt(stars)} ⭐</span>
+          </p>
+          {!enough && <p className="text-xs text-danger">Недостаточно звёзд на балансе RespeGram</p>}
+        </div>
+        <Button size="lg" className="mt-6 w-full" onClick={() => setStep('confirm')} disabled={loading || rate <= 0 || !enough || amount < 1}>
+          Пополнить на {fmt(amount)} GRAM
         </Button>
       </div>
     </Modal>
