@@ -157,6 +157,13 @@ func (a *API) me(w http.ResponseWriter, r *http.Request) {
 	if cardErr != nil {
 		a.Log.Warn("ton card unavailable", "user", u.ID, "err", cardErr)
 	}
+	// TONCard reads the shared GRAM/TON ledger and folds legacy TON in, so it is
+	// the authoritative number. Fall back to the balance from the session only
+	// if the card could not be read.
+	balance := u.Balance.Float()
+	if cardErr == nil {
+		balance = tonToFloat(card.Balance)
+	}
 
 	out := struct {
 		User             userView                  `json:"user"`
@@ -173,8 +180,8 @@ func (a *API) me(w http.ResponseWriter, r *http.Request) {
 		CurrentSessionID string                    `json:"currentSessionId"`
 	}{
 		User:             toUser(u),
-		Balance:          u.Balance.Float(),
-		Ton:              u.Balance.Float(),
+		Balance:          balance,
+		Ton:              balance,
 		TonPending:       tonToFloat(card.Pending),
 		Stars:            card.Stars,
 		Inventory:        []itemView{},
