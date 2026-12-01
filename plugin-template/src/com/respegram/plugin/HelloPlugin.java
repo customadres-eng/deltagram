@@ -1,15 +1,15 @@
-package com.deltagram.plugin;
+package com.respegram.plugin;
 
-import org.telegram.ui.Plugins.DeltamentPlugin;
-import org.telegram.ui.Plugins.DeltamentPluginContext;
+import org.telegram.ui.Plugins.RespeGramPlugin;
+import org.telegram.ui.Plugins.RespeGramPluginContext;
 
 /** Minimal plugin: proves loading works and shows the available API. */
-public class HelloPlugin implements DeltamentPlugin {
+public class HelloPlugin implements RespeGramPlugin {
 
-    private DeltamentPluginContext context;
+    private RespeGramPluginContext context;
 
     @Override
-    public void onLoad(DeltamentPluginContext context) {
+    public void onLoad(RespeGramPluginContext context) {
         this.context = context;
         final int starts = context.getPrefs().getInt("starts", 0) + 1;
         context.getPrefs().edit().putInt("starts", starts).apply();
