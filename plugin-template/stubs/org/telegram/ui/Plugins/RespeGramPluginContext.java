@@ -5,8 +5,8 @@ import android.content.SharedPreferences;
 
 import java.io.File;
 
-/** Compile-time stub; the real context is provided by DeltaGram at runtime. */
-public final class DeltamentPluginContext {
+/** Compile-time stub; the real context is provided by RespeGram at runtime. */
+public final class RespeGramPluginContext {
     public String getPluginId() { return null; }
 
     public Context getAppContext() { return null; }

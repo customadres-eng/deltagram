@@ -1,4 +1,4 @@
-# DeltaGram plugin template
+# RespeGram plugin template
 
 Builds a `.plugin` file: a zip with `manifest.json` and `classes.dex`.
 
@@ -18,7 +18,7 @@ The result is `build\hello.plugin`. Copy it to the phone, then install it from
 
 ## What a plugin can do
 
-Only what `DeltamentPluginContext` exposes right now:
+Only what `RespeGramPluginContext` exposes right now:
 
 | Method | Purpose |
 |---|---|
@@ -41,7 +41,7 @@ step and needs a stable interface before plugins start depending on it.
   "version": "1.0",
   "author": "@you",
   "description": "optional, shown under the name",
-  "entry": "com.deltagram.plugin.HelloPlugin"
+  "entry": "com.respegram.plugin.HelloPlugin"
 }
 ```
 
