@@ -3,6 +3,7 @@ package postgres
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgconn"
@@ -78,7 +79,54 @@ func (db *DB) UpsertUser(ctx context.Context, u domain.User) (domain.User, bool,
 		RETURNING `+userCols+`, (xmax = 0)`,
 		u.ServerID, u.ServerUserID, u.Phone, u.Name, u.Username).
 		Scan(&out.ID, &out.ServerID, &out.ServerUserID, &out.Phone, &out.Name, &out.Username, &out.Balance, &out.CreatedAt, &created)
-	return out, created, wrap(err)
+	if err != nil {
+		return out, false, wrap(err)
+	}
+	// GRAM and TON are the same money. Accounts that were active in the native
+	// app already have a TON balance but no marketplace row yet; fold that
+	// balance in the first time they sign in here so the site and the client
+	// show one number. The merge is idempotent: the TON row is zeroed.
+	if err := db.mergeLegacyTON(ctx, &out); err != nil {
+		return out, created, err
+	}
+	return out, created, nil
+}
+
+// mergeLegacyTON moves a leftover TON balance into the single GRAM balance.
+// It runs on login and does nothing once the TON row is zero.
+func (db *DB) mergeLegacyTON(ctx context.Context, u *domain.User) error {
+	var cents int64
+	err := db.q.QueryRow(ctx, `
+		SELECT (balance_nanoton + 5000000) / 10000000
+		FROM ton_balances
+		WHERE user_id = $1 AND balance_nanoton >= 5000000`, u.ServerUserID).Scan(&cents)
+	if errors.Is(wrap(err), domain.ErrNotFound) {
+		return nil
+	}
+	if err != nil {
+		return wrap(err)
+	}
+	if cents <= 0 {
+		return nil
+	}
+	if _, err := db.q.Exec(ctx, `
+		UPDATE ton_balances SET balance_nanoton = 0, updated_at = now()
+		WHERE user_id = $1`, u.ServerUserID); err != nil {
+		return wrap(err)
+	}
+	if err := affected(db.q.Exec(ctx, `
+		UPDATE respegram_market_users SET balance = balance + $2 WHERE id = $1`, u.ID, cents)); err != nil {
+		return err
+	}
+	if _, err := db.q.Exec(ctx, `
+		INSERT INTO respegram_market_history (user_id, kind, title, amount)
+		VALUES ($1, 'topup', 'Перенос TON в GRAM', $2)`, u.ID, cents); err != nil {
+		return wrap(err)
+	}
+	if err := db.q.QueryRow(ctx, `SELECT balance FROM respegram_market_users WHERE id = $1`, u.ID).Scan(&u.Balance); err != nil {
+		return wrap(err)
+	}
+	return nil
 }
 
 func (db *DB) GetUser(ctx context.Context, id int64) (domain.User, error) {
