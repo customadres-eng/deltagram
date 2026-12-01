@@ -36,7 +36,7 @@ public final class RespeGramVerifications {
         new Thread(() -> {
             HttpURLConnection connection = null;
             try {
-                connection = (HttpURLConnection) new URL("https://frag.respegram.ru/api/verifications/registry").openConnection();
+                connection = (HttpURLConnection) new URL("https://fragment.respegram.ru/api/verifications/registry").openConnection();
                 connection.setConnectTimeout(10000);
                 connection.setReadTimeout(10000);
                 if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) return;

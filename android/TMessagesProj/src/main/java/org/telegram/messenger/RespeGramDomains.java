@@ -27,7 +27,7 @@ import java.util.concurrent.Executors;
  */
 public final class RespeGramDomains {
 
-    public static final String BASE_URL = "https://frag.respegram.ru";
+    public static final String BASE_URL = "https://fragment.respegram.ru";
     private static final String USER_AGENT = "RespeGramAndroid";
     private static final int TIMEOUT_MS = 15000;
 

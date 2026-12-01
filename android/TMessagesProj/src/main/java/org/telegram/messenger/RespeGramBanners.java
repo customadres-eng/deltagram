@@ -33,7 +33,7 @@ import java.util.concurrent.Executors;
 
 public final class RespeGramBanners {
 
-    public static final String BASE_URL = "https://frag.respegram.ru";
+    public static final String BASE_URL = "https://fragment.respegram.ru";
     public static final String REGISTRY_URL = BASE_URL + "/api/banners/registry";
 
     private static final long REFRESH_INTERVAL = 10 * 60 * 1000L;

@@ -26,7 +26,7 @@ import java.util.WeakHashMap;
 
 /** Five animated avatar rings supplied as Lottie JSON, assigned via the public registry. */
 public final class RespeGramFrames {
-    public static final String REGISTRY_URL = "https://frag.respegram.ru/api/frames/registry";
+    public static final String REGISTRY_URL = "https://fragment.respegram.ru/api/frames/registry";
     private static final String[] KINDS = {"blue", "fire", "green", "holographic_glass_ring", "liquid_chrome_ring"};
     private static final Handler handler = new Handler(Looper.getMainLooper());
     private static final Object lock = new Object();

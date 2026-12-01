@@ -249,8 +249,8 @@ public class RespeGramSettingsActivity extends BaseFragment {
                 Browser.openUrl(getParentActivity(), "https://t.me/deltagram")));
         content.addView(action("Чат RespeGram", "Обсуждение и помощь", R.drawable.msg_groups, v ->
                 Browser.openUrl(getParentActivity(), "https://t.me/deltagramchat")));
-        content.addView(action("Сайт", "frag.respegram.ru", R.drawable.msg_language, v ->
-                Browser.openUrl(getParentActivity(), "https://frag.respegram.ru")));
+        content.addView(action("Сайт", "fragment.respegram.ru", R.drawable.msg_language, v ->
+                Browser.openUrl(getParentActivity(), "https://fragment.respegram.ru")));
     }
 
     private void buildGeneral(LinearLayout content) {
@@ -692,8 +692,8 @@ public class RespeGramSettingsActivity extends BaseFragment {
                 Browser.openUrl(getParentActivity(), "https://t.me/deltagram"));
         addAction(content, "Чат", "@deltagramchat", null, R.drawable.msg_groups, v ->
                 Browser.openUrl(getParentActivity(), "https://t.me/deltagramchat"));
-        addAction(content, "Сайт", "frag.respegram.ru", null, R.drawable.msg_language, v ->
-                Browser.openUrl(getParentActivity(), "https://frag.respegram.ru"));
+        addAction(content, "Сайт", "fragment.respegram.ru", null, R.drawable.msg_language, v ->
+                Browser.openUrl(getParentActivity(), "https://fragment.respegram.ru"));
 
         content.addView(section("Сброс"));
         addAction(content, "Сбросить настройки RespeGram",
